@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AI 味检测器：纯本地、纯规则的文本风格分析工具。粘贴一段文字，看看机械化表达、模板化句式和套路化结构有多浓。不调用大模型，不上传文本。">
+<title>AI 味检测器 · 测测你的文章有多浓的 AI 味？</title>
+<style>
+/* ================= 基础与变量 ================= */
+:root{
+  --primary:#6366f1;
+  --primary-2:#8b5cf6;
+  --primary-deep:#4f46e5;
+  --bg:#f4f5fb;
+  --card:#ffffff;
+  --ink:#1e2433;
+  --ink-2:#5a6478;
+  --ink-3:#8b93a7;
+  --line:#e7e9f4;
+  --g1:#22c55e; --g2:#84cc16; --g3:#f59e0b; --g4:#f97316; --g5:#ef4444;
+  --radius:16px;
+  --shadow:0 8px 30px rgba(79,70,229,.08);
+  --grad:linear-gradient(135deg,#6366f1,#8b5cf6);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:980px;margin:0 auto;padding:0 20px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--primary-deep);text-decoration:none}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+
+/* ================= 顶栏 ================= */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--ink)}
+.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;box-shadow:0 4px 10px rgba(99,102,241,.35)}
+.brand .ver{font-size:11px;font-weight:600;color:var(--primary-deep);background:#eef0fe;border-radius:99px;padding:1px 8px}
+.nav-link{font-size:14px;color:var(--ink-2);padding:6px 12px;border-radius:8px}
+.nav-link:hover{color:var(--primary-deep);background:#eef0fe}
+
+/* ================= 首屏与输入 ================= */
+.hero{text-align:center;padding:52px 0 30px}
+.hero h1{
+  font-size:clamp(26px,4.4vw,40px);
+  font-weight:800;letter-spacing:.5px;
+  background:var(--grad);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.hero .subtitle{margin-top:12px;color:var(--ink-2);font-size:15px;max-width:640px;margin-left:auto;margin-right:auto}
+.badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.badges span{
+  font-size:12.5px;color:var(--ink-2);background:#fff;border:1px solid var(--line);
+  border-radius:99px;padding:5px 14px;box-shadow:0 2px 6px rgba(30,36,51,.04);
+}
+
+.card{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:26px 28px;margin-bottom:22px;border:1px solid rgba(231,233,244,.8);
+}
+
+textarea#input-text{
+  width:100%;min-height:280px;resize:vertical;
+  border:1.5px solid var(--line);border-radius:12px;
+  padding:16px 18px;font-size:15px;line-height:1.9;color:var(--ink);
+  background:#fcfcff;transition:border-color .2s, box-shadow .2s;
+  font-family:inherit;
+}
+textarea#input-text:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(99,102,241,.14)}
+textarea#input-text::placeholder{color:#a7aebf}
+
+.input-hint{
+  margin-top:10px;font-size:13.5px;border-radius:10px;padding:9px 14px;
+  display:flex;align-items:center;gap:8px;
+}
+.input-hint.warn{background:#fff7ed;color:#b45309;border:1px solid #fed7aa}
+.input-hint.danger{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+
+.input-footer{margin-top:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.samples{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.samples-label{font-size:13px;color:var(--ink-3)}
+.chip{
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  font-size:13px;padding:5px 13px;border-radius:99px;transition:all .18s;
+}
+.chip:hover{border-color:var(--primary);color:var(--primary-deep);background:#eef0fe}
+.input-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.char-count{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.char-count.over{color:var(--g5);font-weight:700}
+
+.btn{
+  border:none;border-radius:99px;padding:11px 26px;font-size:15px;font-weight:600;
+  transition:transform .15s, box-shadow .2s, opacity .2s;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(99,102,241,.35)}
+.btn-primary:hover:not(:disabled){box-shadow:0 8px 24px rgba(99,102,241,.45)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn-ghost{background:#fff;color:var(--ink-2);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary-deep)}
+.btn.loading{color:transparent;position:relative;pointer-events:none}
+.btn.loading::after{
+  content:"";position:absolute;top:50%;left:50%;width:18px;height:18px;margin:-9px 0 0 -9px;
+  border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ================= 结果区 ================= */
+#result{margin-top:34px}
+.reveal{animation:fadeUp .5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.card h2{font-size:18px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.card h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--grad)}
+.count-pill{font-size:12.5px;font-weight:600;color:var(--primary-deep);background:#eef0fe;border-radius:99px;padding:2px 12px}
+
+/* 综合评分卡 */
+.score-card{display:flex;gap:36px;align-items:center}
+.ring-wrap{position:relative;width:180px;height:180px;flex:0 0 auto}
+.ring-wrap svg{width:100%;height:100%;display:block}
+.ring-track{fill:none;stroke:#edeeF8;stroke-width:11}
+.ring-bar{
+  fill:none;stroke:var(--primary);stroke-width:11;stroke-linecap:round;
+  stroke-dasharray:100;stroke-dashoffset:100;
+  transform:rotate(-90deg);transform-origin:center;
+}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-score{font-size:52px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.ring-unit{font-size:13px;color:var(--ink-3);margin-top:4px}
+.score-right{flex:1;min-width:0}
+.score-label{font-size:13px;color:var(--ink-3);letter-spacing:2px}
+.grade{font-size:26px;font-weight:800;margin:4px 0 10px}
+.conclusion{font-size:14.5px;color:var(--ink-2)}
+.note-short{
+  margin-top:12px;font-size:12.5px;color:#92600a;background:#fff7ed;
+  border:1px solid #fde4bd;border-radius:8px;padding:6px 12px;display:inline-block;
+}
+.stat-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.stat-chips span{font-size:12.5px;color:var(--ink-2);background:#f1f2fb;border-radius:99px;padding:4px 13px;font-variant-numeric:tabular-nums}
+
+/* 六维度 */
+.dims-flex{display:flex;gap:30px;align-items:flex-start}
+.radar-wrap{flex:0 0 330px;max-width:100%}
+.radar-wrap svg{width:100%;height:auto;display:block}
+.dims-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.dim-card{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:#fdfdff}
+.dim-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dim-name{font-size:14px;font-weight:700}
+.dim-weight{font-size:11px;color:var(--ink-3)}
+.dim-score{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.dim-bar{height:6px;background:#eef0f8;border-radius:99px;margin:9px 0 8px;overflow:hidden}
+.dim-bar-fill{height:100%;width:0;border-radius:99px;background:var(--grad);transition:width .9s cubic-bezier(.22,.61,.36,1)}
+.dim-evidence{font-size:12px;color:var(--ink-2);line-height:1.6}
+
+/* 可疑表达 */
+.hit-item{
+  border:1px solid var(--line);border-left-width:4px;border-radius:10px;
+  padding:13px 16px;margin-bottom:12px;background:#fdfdff;
+}
+.hit-quote{font-size:14px;color:var(--ink);word-break:break-all}
+.hit-quote::before{content:"「";color:var(--ink-3)}
+.hit-quote::after{content:"」";color:var(--ink-3)}
+.hit-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.hit-type{font-size:11.5px;font-weight:600;color:#fff;border-radius:6px;padding:2px 10px;white-space:nowrap}
+.hit-reason{font-size:12.5px;color:var(--ink-2)}
+.hit-tip{margin-top:7px;font-size:12.5px;color:var(--ink-2);background:#f6f7fd;border-radius:8px;padding:7px 11px}
+.hit-tip b{color:var(--primary-deep)}
+.hits-empty{font-size:14px;color:var(--ink-2);padding:10px 0}
+
+/* 建议 */
+#advice-list{list-style:none}
+#advice-list li{
+  border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;background:#fdfdff;
+}
+.advice-title{font-size:14.5px;font-weight:700;margin-bottom:6px}
+.advice-title .no{display:inline-flex;width:22px;height:22px;border-radius:7px;background:var(--grad);color:#fff;font-size:12px;align-items:center;justify-content:center;margin-right:8px;vertical-align:-4px}
+.advice-dir{font-size:13.5px;color:var(--ink-2)}
+.advice-example{
+  margin-top:9px;font-size:13px;color:var(--ink-2);background:#f6f7fd;
+  border-radius:8px;padding:8px 12px;line-height:1.8;
+}
+.advice-example .arrow{color:var(--primary);font-weight:700}
+.advice-empty{font-size:14px;color:var(--ink-2)}
+
+/* 操作区 */
+.actions-card{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+
+/* ================= 关于 ================= */
+.about h2{margin-bottom:16px}
+.about p{font-size:14.5px;color:var(--ink-2);margin-bottom:12px}
+.principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.principle{border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;background:#fdfdff}
+.principle .ico{font-size:24px}
+.principle .t{font-weight:700;font-size:14px;margin:6px 0 4px}
+.principle .d{font-size:12.5px;color:var(--ink-2)}
+.disclaimer-box{
+  background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 18px;
+  font-size:13px;color:#92400e;line-height:1.8;
+}
+
+footer{padding:34px 0 44px;text-align:center;font-size:12.5px;color:var(--ink-3)}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+  background:#1e2433;color:#fff;font-size:13.5px;padding:10px 22px;border-radius:99px;
+  opacity:0;pointer-events:none;transition:all .3s;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  max-width:86vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ================= 响应式 ================= */
+@media (max-width:760px){
+  .card{padding:20px 18px}
+  .hero{padding:36px 0 22px}
+  .score-card{flex-direction:column;text-align:center;gap:20px}
+  .stat-chips,.badges{justify-content:center}
+  .score-right{width:100%}
+  .dims-flex{flex-direction:column;align-items:stretch}
+  .radar-wrap{flex:none;margin:0 auto;max-width:320px}
+  .input-footer{flex-direction:column;align-items:stretch}
+  .input-actions{width:100%;flex-direction:column;align-items:stretch;gap:10px}
+  .input-actions .btn{width:100%}
+  .char-count{text-align:center}
+  .samples{justify-content:center}
+  .principle-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="#top">
+      <span class="logo" aria-hidden="true">味</span>
+      <span>AI 味检测器</span>
+      <span class="ver">v1.0</span>
+    </a>
+    <a class="nav-link" href="#about">关于工具</a>
+  </div>
+</header>
+
+<main class="container" id="top">
+
+  <!-- 首屏 -->
+  <section class="hero">
+    <h1>测测你的文章有多浓的 AI 味？</h1>
+    <p class="subtitle">输入一段文字，看看你的文章是否存在机械化表达、模板化句式和套路化结构。</p>
+    <div class="badges">
+      <span>🖥️ 本地运行</span>
+      <span>🚫 不调用大模型</span>
+      <span>🔒 不上传文本</span>
+    </div>
+  </section>
+
+  <!-- 输入区 -->
+  <section class="card">
+    <label class="sr-only" for="input-text">文章内容</label>
+    <textarea id="input-text" maxlength="20000" spellcheck="false"
+      placeholder="请在这里粘贴你的文章内容，支持中文和英文文本……"></textarea>
+    <div class="input-hint" id="input-hint" hidden></div>
+    <div class="input-footer">
+      <div class="samples">
+        <span class="samples-label">加载示例：</span>
+        <button type="button" class="chip" data-sample="human">人味示例</button>
+        <button type="button" class="chip" data-sample="ai">AI 味示例</button>
+        <button type="button" class="chip" data-sample="mixed">混合示例</button>
+      </div>
+      <div class="input-actions">
+        <span class="char-count" id="char-count">0 / 20000 字</span>
+        <button type="button" class="btn btn-ghost" id="btn-clear">清空文本</button>
+        <button type="button" class="btn btn-primary" id="btn-detect" disabled>开始检测</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结果区 -->
+  <section id="result" hidden>
+
+    <div class="card score-card reveal">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 140 140" aria-hidden="true">
+          <circle class="ring-track" cx="70" cy="70" r="60"></circle>
+          <circle class="ring-bar" id="ring-bar" cx="70" cy="70" r="60" pathLength="100"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-score" id="ring-score">0</div>
+          <div class="ring-unit">AI 味指数</div>
+        </div>
+      </div>
+      <div class="score-right">
+        <div class="score-label">综合评分（0–100，越高越"AI 味"）</div>
+        <div class="grade" id="grade-label">—</div>
+        <p class="conclusion" id="conclusion-text"></p>
+        <div class="note-short" id="note-short" hidden>📎 文本较短（不足 300 字），结果仅供参考</div>
+        <div class="stat-chips">
+          <span id="stat-chars"></span>
+          <span id="stat-sents"></span>
+          <span id="stat-paras"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card reveal" style="animation-delay:.06s">
+      <h2>六维度分析</h2>
+      <div class="dims-flex">
+        <div class="radar-wrap"><svg id="radar-svg" viewBox="0 0 330 300" role="img" aria-label="六维度雷达图"></svg></div>
+        <div class="dims-grid" id="dims-grid"></div>
+      </div>
+    </div>
+
+    <div class="card reveal" style="animation-delay:.12s">
+      <h2>可疑表达定位 <span class="count-pill" id="hits-count"></span></h2>
+      <div id="hits-list"></div>
+    </div>
+
+    <div class="card reveal" style="animation-delay:.18s">
+      <h2>降低 AI 味建议</h2>
+      <ol id="advice-list"></ol>
+    </div>
+
+    <div class="card actions-card reveal" style="animation-delay:.24s">
+      <button type="button" class="btn btn-primary" id="btn-copy">📋 复制报告</button>
+      <button type="button" class="btn btn-ghost" id="btn-again">↺ 重新检测</button>
+      <button type="button" class="btn btn-ghost" id="btn-image">🖼️ 导出分享图片</button>
+    </div>
+
+  </section>
+
+  <!-- 关于 -->
+  <section class="card about" id="about">
+    <h2>关于工具</h2>
+    <p><b>AI 味检测器</b>是一款纯前端、纯规则的中英文文本风格分析工具。它把「AI 味」拆解为六个可量化维度——模板化连接词、套路化开头结尾、句式重复、句长规律性、抽象表达密度、结构化倾向——加权合成 0–100 的「AI 味指数」，并给出可疑表达定位与修改建议。</p>
+    <div class="principle-grid">
+      <div class="principle"><div class="ico">🖥️</div><div class="t">本地运行</div><div class="d">双击 HTML 文件即可使用，断网也能检测</div></div>
+      <div class="principle"><div class="ico">🚫</div><div class="t">不调用大模型</div><div class="d">全部逻辑为预设词典与统计规则，透明可解释</div></div>
+      <div class="principle"><div class="ico">🔒</div><div class="t">不上传文本</div><div class="d">分析在浏览器内完成，不保存、不发送任何内容</div></div>
+    </div>
+    <div class="disclaimer-box">
+      <b>免责声明：</b>本工具检测的是文本的 AI 化表达特征，而不是判断文本是否由 AI 创作。AI 味指数不代表文本由 AI 生成的概率，也不能作为学术诚信、版权或其他正式鉴定依据。本工具通过预设文本规则分析语言风格，仅供参考。
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  AI 味检测器 v1.0 · 纯前端单文件应用 · 检测结果仅供参考
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =========================================================
+ * AI 味检测器 v1.0 —— 全部逻辑在本地运行，无任何网络请求
+ * 六维度规则引擎 + SVG 可视化 + Canvas 分享图
+ * ========================================================= */
+
+/* ---------- 小工具 ---------- */
+function $(id){ return document.getElementById(id); }
+function clamp(v, min, max){ return Math.min(max, Math.max(min, v)); }
+function el(tag, cls, text){
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+var toastTimer = null;
+function showToast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+/* =========================================================
+ * 一、词库（中文为主 + 轻量英文；severity 1–3，越高越"AI 味"）
+ *     低特异词（然而/因此等人类常用词）severity=1 防止误报
+ * ========================================================= */
+
+/* 维度1：模板化连接词 */
+var LEX_CONNECTORS = [
+  ['总而言之',3,'用具体结论直接收尾'],['综上所述',3,'直接给出你的结论'],['值得注意的是',3,'删掉提示语，把要点直接说出来'],
+  ['值得一提的是',3,'删掉提示语'],['不可否认',3,'改为直接陈述事实'],['众所周知',3,'若非人尽皆知则删除'],
+  ['不难发现',3,'直接写出发现'],['由此可见',3,'直接写出结论'],['归根结底',3,'直接说核心问题'],
+  ['与此同时',3,'改用"另一件事是"或拆句'],['毋庸置疑',3,'删除，直接陈述'],['毋庸讳言',3,'删除'],
+  ['不言而喻',2,'删除'],['一言以蔽之',3,'换成大白话'],['显而易见',2,'删除，让事实自己说话'],
+  ['首先',2,'删掉序数词，用内容自然衔接'],['其次',2,'同上'],['最后',1,'同上'],
+  ['此外',2,'改为补充句式"还有一点是"'],['总的来说',3,'压缩为一句具体结论'],['总体而言',2,'同上'],
+  ['综合来看',2,'同上'],['简而言之',3,'同上'],['概括地说',2,'同上'],
+  ['更重要的是',2,'保留一层强调即可'],['尤为重要的是',3,'直接说出重点'],['最重要的是',2,'同上'],
+  ['换句话说',2,'保留一次即可'],['也就是说',1,'删除或改写'],['具体来说',2,'直接给细节'],
+  ['不仅如此',2,'删除，直接写递进内容'],['在此基础上',2,'简化为"接着"'],['正因如此',2,'改写因果'],
+  ['鉴于此',2,'直接写做法'],['由此观之',3,'直接写结论'],['可见一斑',2,'删除'],
+  ['尽管如此',2,'改写转折'],['话虽如此',2,'改写转折'],
+  ['事实上',1,'删除'],['实际上',1,'删除'],['因此',1,'合并进上一句'],['然而',1,'保留一次即可'],['从而',1,'改写'],
+  /* 英文 */
+  ['in conclusion',3,'State your point directly'],['in summary',3,'Cut to your conclusion'],
+  ['it is important to note',3,'Just say it'],['it is worth noting',3,'Just say it'],['it should be noted',3,'Just say it'],
+  ['moreover',2,'Vary your transitions'],['furthermore',2,'Vary your transitions'],['additionally',2,'Vary your transitions'],
+  ['firstly',2,'Drop the ordinal'],['secondly',2,'Drop the ordinal'],['thirdly',2,'Drop the ordinal'],['lastly',2,'Drop the ordinal'],
+  ['overall',1,'—'],['therefore',1,'—'],['however',1,'—'],['thus',1,'—'],['consequently',2,'Vary transitions'],['as a result',1,'—'],
+  ['that said',1,'—'],['not to mention',2,'Rewrite the addition']
+];
+
+/* 维度5：抽象表达 / 黑话 */
+var LEX_ABSTRACT = [
+  ['赋能',3,'换成具体做了什么事'],['抓手',3,'换成具体手段'],['底层逻辑',3,'换成"原因/规律"'],['顶层设计',3,'换成"整体规划"'],
+  ['闭环',3,'描述实际流程'],['打法',2,'换成"做法"'],['拉通',3,'换成"协调"'],['颗粒度',3,'换成"详细程度"'],
+  ['沉淀',2,'换成"积累"'],['赛道',2,'换成"领域"'],['心智',2,'换成"印象/认知"'],['链路',3,'换成"流程/环节"'],
+  ['触达',2,'换成"联系到/覆盖到"'],['方法论',2,'换成"方法"'],['组合拳',3,'换成"一系列措施"'],['壁垒',2,'换成"优势"'],
+  ['护城河',2,'换成"优势"'],['势能',2,'换成"动力"'],['飞轮效应',3,'解释具体机制'],['降维打击',3,'换成具体对比'],
+  ['全链路',3,'换成"全流程"'],['生态位',3,'换成"位置/角色"'],['长期主义',3,'换成"长期坚持"'],['第一性原理',3,'换成"基本原理"'],
+  ['范式',2,'换成"模式"'],['深耕',2,'换成"专注"'],['对标',2,'换成"参考"'],
+  ['深度融合',3,'说明具体怎么结合'],['全面提升',2,'给出具体提升了什么、多少'],['核心价值',3,'说出具体价值'],
+  ['重要意义',2,'说明具体意义'],['深远意义',3,'说明具体意义'],['里程碑',2,'说明具体进展'],
+  ['系统性变革',3,'描述具体变化'],['多元化发展',3,'说明具体方向'],['新格局',2,'描述具体变化'],
+  ['新篇章',3,'描述具体进展'],['新征程',2,'描述具体目标'],['新常态',2,'描述具体现象'],['高质量发展',3,'给出具体指标'],
+  ['不可估量',2,'给出量级估计'],['前所未有',2,'给出具体对比'],
+  ['彰显了',2,'直接写"体现了什么"并给证据'],['标志着',2,'说明具体节点'],['凸显了',3,'直接写出问题'],['诠释了',3,'换成"说明"'],
+  ['印证了',2,'给出证据即可'],['注入了',1,'改成具体动作'],
+  ['体现了',1,'写出具体体现'],['反映了',1,'写出具体反映'],['展现了',1,'写出具体场景'],['揭示了',1,'写出具体内容'],
+  ['专家表示',2,'注明具体专家或机构'],['业内人士指出',2,'注明具体来源'],['有观点认为',2,'注明具体来源'],['有分析称',2,'注明具体来源'],
+  ['本质',1,'—'],
+  /* 英文 */
+  ['delve',3,'Use "examine"'],['tapestry',3,'Be literal'],['testament',3,'Use "shows"'],['pivotal',3,'Use "key"'],
+  ['showcas',3,'Use "show"'],['underscore',3,'Use "show"'],['foster',2,'Use "encourage"'],['intricate',3,'Use "complex" or be specific'],
+  ['interplay',3,'Describe the actual relationship'],['meticulous',3,'Use "careful"'],['boasts',3,'Use "has"'],
+  ['multifaceted',3,'Pick one facet'],['transformative',3,'Say what changed'],['seamless',3,'Describe how it works'],
+  ['holistic',3,'Be specific'],['leverag',2,'Use "use"'],['utiliz',2,'Use "use"'],['robust',2,'Use "reliable"'],
+  ['vibrant',2,'Be specific'],['scalable',2,'Give numbers'],['valuable insights',3,'State the insight'],
+  ['deep dive',2,'Use "look at"'],['cutting-edge',2,'Name the technology'],['ever-evolving',3,'Be specific'],
+  ['revolutioniz',3,'Say what actually changed'],['unlock',2,'Say what you gain'],['navigate the',2,'Be literal']
+];
+
+/* 维度2：套路化开头（只查开头前两句） */
+var PAT_OPENINGS = [
+  [/在这个[^，。！？]{0,10}时代/, 3, '宏观背景式开场'],
+  [/在当今(时代|社会|世界|背景下)/, 3, '宏观背景式开场'],
+  [/在(当今|现代|当前)[^，。！？]{0,8}(发展|变化|日新月异)的/, 3, '宏观背景式开场'],
+  [/随着[^，。！？]{2,14}(的)?(不断发展|不断进步|快速发展|飞速发展|发展|进步|普及|深入|推进|迭代)/, 3, '「随着……的发展」式开场'],
+  [/在(信息化|数字化|智能化|人工智能|互联网|大数据|科技|数智)(时代|浪潮|背景下)/, 3, '宏观背景式开场'],
+  [/在这样的背景下/, 2, '背景铺垫式表达'],
+  [/众所周知(的是)?/, 3, '「众所周知」式开场'],
+  [/让我们(一起)?来看看/, 2, '「让我们」清嗓式开场'],
+  [/让我们(一起)?(深入)?探讨/, 2, '「让我们」清嗓式开场'],
+  [/接下来让我们/, 2, '「让我们」清嗓式开场'],
+  [/(你)?有没有想过/, 2, '伪洞察式开场'],
+  [/试想一下/, 2, '伪洞察式开场'],
+  [/(很多|大多数)人(不|没有)?(知道|意识到)/, 3, '伪洞察式开场'],
+  [/很少有人意识到/, 3, '伪洞察式开场'],
+  [/不可否认的是/, 3, '强行宣告式开场'],
+  [/in (today|this)'?s? (fast-paced |modern |digital |ever-changing |rapidly evolving )?(world|era|society|age)/i, 3, '宏观背景式开场'],
+  [/in recent years/i, 1, '宏观背景式开场'],
+  [/let'?s (take a look|dive in|explore)/i, 2, '「让我们」清嗓式开场'],
+  [/have you ever wondered/i, 2, '伪洞察式开场']
+];
+
+/* 维度2：套路化结尾（只查结尾两句） */
+var PAT_ENDINGS = [
+  [/让我们拭目以待/, 3, '套话式收尾'],
+  [/拭目以待/, 3, '套话式收尾'],
+  [/未来可期/, 3, '空泛展望式收尾'],
+  [/让我们共同(期待|见证|努力)/, 3, '空泛展望式收尾'],
+  [/(依然|仍)?任重道远/, 2, '套话式收尾'],
+  [/行稳致远/, 2, '套话式收尾'],
+  [/期待更多(可能|惊喜)/, 3, '空泛展望式收尾'],
+  [/仍有很长的路要走/, 2, '套话式收尾'],
+  [/未来[，,]?我们有理由相信/, 3, '「未来可期」式收尾'],
+  [/(不只是|不仅是)[^，。！？]{1,12}[，,]\s*更是[^，。！？]{1,20}/, 3, '「不只是…更是…」金句式收尾'],
+  [/迈向(新的)?(未来|征程|篇章)/, 2, '空泛展望式收尾'],
+  [/only time will tell/i, 3, '套话式收尾'],
+  [/as we look to the future/i, 3, '空泛展望式收尾'],
+  [/in closing/i, 2, '套话式收尾']
+];
+
+/* 维度3：句式模具（配额制：超出 quota 才计违规；对立/递进模具出现即违规） */
+var MOLDS = [
+  { re: /不是[^，。；！？]{1,12}[，,]\s*而是/g, quota: 0, name: '「不是X，而是Y」对立句式', tip: '直接陈述结论，或改用具体对比' },
+  { re: /[不不只只][仅过][是了]?[^，。；！？]{1,12}[，,][^，。；！？]{0,10}(更是|还能|更加|也要)/g, quota: 0, name: '「不仅是X，更是Y」递进拔高句式', tip: '压缩为一层直接表达' },
+  { re: /与其说[^，。；！？]{1,15}[，,]?[^。；！？]{0,12}不如说/g, quota: 0, name: '「与其说…不如说」句式', tip: '直接说出你的判断' },
+  { re: /没有[^，。；！？]{1,10}[，,]\s*只有/g, quota: 0, name: '「没有X，只有Y」对立句式', tip: '直接陈述事实' },
+  { re: /(最|真正|关键|核心|答案|真相)是?[：:]\s*[^\s，。]/g, quota: 1, name: '冒号揭示句式', tip: '把要点直接写进正文' },
+  { re: /(一丝|一抹)(?!不苟)[^，。、]{0,3}(慌乱|不安|委屈|忐忑|情绪|苦涩|落寞|落寂)/g, quota: 1, name: '廉价情绪修辞', tip: '用具体动作或细节代替情绪标签' },
+  { re: /正如[^，。]{2,12}(所说|所言)[，,]/g, quota: 1, name: '名言引语点题句式', tip: '用自己的话表达观点' },
+  { re: /not just [^,.!?]{1,30}but (also )?/gi, quota: 0, name: 'not just X but Y', tip: 'State one thing directly' },
+  { re: /serves as a/gi, quota: 0, name: 'serves as a', tip: 'Use "is"' }
+];
+
+/* 豁免词：命中前先检查（防止"一丝不苟"误报等） */
+var EXEMPTIONS = ['一丝不苟','纹丝不动'];
+
+/* =========================================================
+ * 二、维度元信息（与 PRD 5.2 权重一致）
+ * ========================================================= */
+var DIMS = [
+  { key:'connectors', name:'模板化连接词', short:'连接词', weight:0.20, color:'#6366f1',
+    desc:'首先/其次/总而言之等机械化过渡与总结词的密度' },
+  { key:'openings', name:'套路化开头与结尾', short:'开头结尾', weight:0.15, color:'#0ea5e9',
+    desc:'宏观背景开场、清嗓式引入与套话收尾' },
+  { key:'repetition', name:'句式重复程度', short:'句式重复', weight:0.15, color:'#f59e0b',
+    desc:'「不是X而是Y」等模具句式与句首、结构复读' },
+  { key:'length', name:'句子长度规律性', short:'长度规律', weight:0.15, color:'#10b981',
+    desc:'句子长短的起伏变化程度，越规整越机械' },
+  { key:'abstract', name:'抽象表达密度', short:'抽象表达', weight:0.15, color:'#ef4444',
+    desc:'赋能/深度融合/核心价值等抽象与拔高表达' },
+  { key:'structure', name:'结构化表达倾向', short:'结构倾向', weight:0.20, color:'#8b5cf6',
+    desc:'序数框架、总分总、排比与并列分点等结构套路' }
+];
+
+/* 评分等级（PRD 4.2） */
+var GRADES = [
+  { max:20,  name:'自然表达', color:'var(--g1)', hex:'#22c55e', desc:'模板化特征较少，整体表达自然流畅。' },
+  { max:40,  name:'轻微 AI 味', color:'var(--g2)', hex:'#84cc16', desc:'存在少量模式化表达，整体在自然范围内。' },
+  { max:60,  name:'中度 AI 味', color:'var(--g3)', hex:'#f59e0b', desc:'存在比较明显的模板化表达。' },
+  { max:80,  name:'浓厚 AI 味', color:'var(--g4)', hex:'#f97316', desc:'存在多种机械化表达特征。' },
+  { max:100, name:'重度 AI 味', color:'var(--g5)', hex:'#ef4444', desc:'模板化表达特征高度集中。' }
+];
+function gradeOf(score){
+  for (var i = 0; i < GRADES.length; i++){ if (score <= GRADES[i].max) return GRADES[i]; }
+  return GRADES[GRADES.length-1];
+}
+
+/* =========================================================
+ * 三、文本预处理
+ * ========================================================= */
+var SENT_DELIM = '。！？!?；;\n';
+
+/* 带位置信息的分句（兼容老浏览器，不用 lookbehind） */
+function splitSentences(text){
+  var out = [], buf = '', start = -1;
+  for (var i = 0; i < text.length; i++){
+    var ch = text[i];
+    if (start < 0 && /\s/.test(ch)) continue;      /* 跳过句前空白 */
+    if (start < 0) start = i;
+    buf += ch;
+    if (SENT_DELIM.indexOf(ch) >= 0){
+      out.push({ text: buf.trim(), start: start, end: i + 1 });
+      buf = ''; start = -1;
+    }
+  }
+  if (buf.trim()) out.push({ text: buf.trim(), start: start, end: text.length });
+  return out;
+}
+function splitParagraphs(text){
+  return text.split(/\n+/).map(function(p){ return p.trim(); }).filter(function(p){ return p.length > 0; });
+}
+/* 有效内容长度（去空白与标点，用于句长统计） */
+function contentLen(s){ return s.replace(/[^\u4e00-\u9fa5A-Za-z0-9]/g, '').length; }
+/* 展示用字数（去空白） */
+function displayLen(text){ return text.replace(/\s/g, '').length; }
+
+/* 命中登记表：同一处表达只在一个维度计分（PRD 5.1 去重要求） */
+function makeRegistry(){
+  var claimed = [];
+  return {
+    isFree: function(s, e){
+      for (var i = 0; i < claimed.length; i++){
+        if (s < claimed[i][1] && claimed[i][0] < e) return false;
+      }
+      return true;
+    },
+    claim: function(s, e){ claimed.push([s, e]); }
+  };
+}
+
+/* 词库扫描：返回 {raw, hits[]}；命中前做豁免检查与去重登记 */
+function scanLexicon(text, entries, registry, dimIndex){
+  var raw = 0, hits = [], t = text, tl = text.toLowerCase();
+  for (var i = 0; i < entries.length; i++){
+    var word = entries[i][0], sev = entries[i][1], tip = entries[i][2] || '';
+    var isEn = /[a-z]/i.test(word);
+    var re = new RegExp(isEn ? ('\\b' + word) : word, isEn ? 'gi' : 'g');
+    var target = isEn ? tl : t;
+    var m;
+    while ((m = re.exec(target)) !== null){
+      var s = m.index, e = m.index + m[0].length;
+      if (m[0].length === 0){ re.lastIndex++; continue; }
+      /* 豁免检查：命中片段周围 12 字内若含豁免词则跳过 */
+      var ctx = t.slice(Math.max(0, s - 12), Math.min(t.length, e + 12));
+      var exempt = false;
+      for (var j = 0; j < EXEMPTIONS.length; j++){
+        if (ctx.indexOf(EXEMPTIONS[j]) >= 0){ exempt = true; break; }
+      }
+      if (exempt) continue;
+      if (!registry.isFree(s, e)) continue;
+      registry.claim(s, e);
+      raw += sev;
+      hits.push({ dim: dimIndex, type: DIMS[dimIndex].name, word: m[0], start: s, end: e,
+                  reason: '命中词典表达「' + m[0] + '」', tip: tip });
+    }
+  }
+  return { raw: raw, hits: hits };
+}
+
+/* 找到覆盖某位置的句子（用于展示原文） */
+function sentenceOf(sentences, pos){
+  for (var i = 0; i < sentences.length; i++){
+    if (pos >= sentences[i].start && pos < sentences[i].end) return sentences[i].text;
+  }
+  return '';
+}
+function trimQuote(s, n){
+  s = s || '';
+  if (s.length > n) return s.slice(0, n) + '…';
+  return s;
+}
+
+/* =========================================================
+ * 四、六维度分析函数（PRD 5.4）
+ * ========================================================= */
+
+/* 维度1：模板化连接词 —— severity 加权密度 */
+function analyzeConnectors(text, ctx){
+  var r = scanLexicon(text, LEX_CONNECTORS, ctx.registry, 0);
+  var density = r.raw / Math.max(1, ctx.chars / 200);
+  var score = Math.min(100, Math.round(density * 7));
+  r.hits.forEach(function(h){ h.quote = trimQuote(sentenceOf(ctx.sentences, h.start), 90); });
+  r.evidence = '命中 ' + r.hits.length + ' 处，加权频次 ' + r.raw + '（每 200 字 ' + density.toFixed(1) + '）';
+  r.score = score;
+  return r;
+}
+
+/* 维度2：套路化开头与结尾 —— 只查开头/结尾各两句，重罚 */
+function analyzeOpenings(text, ctx){
+  var raw = 0, hits = [];
+  var n = ctx.sentences.length;
+  if (n === 0) return { score: 0, hits: [], evidence: '无有效句子' };
+
+  var openEnd = Math.min(text.length, n >= 2 ? ctx.sentences[1].end : ctx.sentences[0].end, 260);
+  var closeStart = Math.max(0, n >= 2 ? ctx.sentences[n-2].start : ctx.sentences[0].start, text.length - 260);
+
+  function scan(patterns, from, to, where){
+    for (var i = 0; i < patterns.length; i++){
+      var re = new RegExp(patterns[i][0].source, patterns[i][0].flags.indexOf('g') >= 0 ? patterns[i][0].flags : patterns[i][0].flags + 'g');
+      re.lastIndex = from;
+      var m;
+      while ((m = re.exec(text)) !== null){
+        if (m.index >= to) break;
+        var s = m.index, e = m.index + m[0].length;
+        if (!ctx.registry.isFree(s, e)) continue;
+        ctx.registry.claim(s, e);
+        raw += patterns[i][1];
+        hits.push({ dim: 1, type: patterns[i][2], word: m[0], start: s, end: e,
+                    reason: where + '使用了' + patterns[i][2],
+                    tip: where === '文章结尾' ? '用一个具体动作、数字或观点收尾' : '从具体事件、个人经历或实际问题切入',
+                    quote: trimQuote(sentenceOf(ctx.sentences, s), 90) });
+      }
+    }
+  }
+  scan(PAT_OPENINGS, 0, openEnd, '文章开头');
+  scan(PAT_ENDINGS, closeStart, text.length, '文章结尾');
+
+  var score = Math.min(100, Math.round(raw * 11));
+  return { score: score, hits: hits,
+    evidence: '发现 ' + hits.length + ' 处疑似模板化开头/结尾（加权 ' + raw + '）' };
+}
+
+/* 维度3：句式重复程度 —— 模具配额 + 句首复读 + 相邻句相似 */
+function analyzeRepetition(text, ctx){
+  var violations = 0, hits = [];
+
+  /* ① 模具句式（超配额计违规） */
+  for (var i = 0; i < MOLDS.length; i++){
+    var md = MOLDS[i], count = 0;
+    var re = new RegExp(md.re.source, md.re.flags);
+    var m;
+    while ((m = re.exec(text)) !== null){
+      count++;
+      if (count > md.quota){
+        violations++;
+        if (hits.length < 30){
+          hits.push({ dim: 2, type: md.name, word: m[0], start: m.index, end: m.index + m[0].length,
+            reason: '该句式全篇出现 ' + count + ' 次（建议上限 ' + md.quota + ' 次）',
+            tip: md.tip, quote: trimQuote(sentenceOf(ctx.sentences, m.index), 90) });
+        }
+      }
+    }
+  }
+
+  /* ② 句首复读：连续 ≥3 句以相同 2 字开头 */
+  var prefix = function(s){
+    var t = s.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '');
+    return t.slice(0, 2);
+  };
+  var sents = ctx.sentences.filter(function(s){ return contentLen(s.text) >= 4; });
+  var runStart = 0, runs = 0;
+  for (var k = 1; k <= sents.length; k++){
+    if (k < sents.length && prefix(sents[k].text) === prefix(sents[runStart].text) && prefix(sents[k].text).length === 2) continue;
+    if (k - runStart >= 3){
+      runs++;
+      violations++;
+      if (runs <= 3){
+        hits.push({ dim: 2, type: '句首复读', word: prefix(sents[runStart].text),
+          start: sents[runStart].start, end: sents[k-1].end,
+          reason: '连续 ' + (k - runStart) + ' 句以「' + prefix(sents[runStart].text) + '」开头',
+          tip: '改换其中几句的起笔，或合并为一句',
+          quote: trimQuote(sents[runStart].text, 90) });
+      }
+    }
+    runStart = k;
+  }
+
+  /* ③ 相邻句结构相似：长度接近且首尾字相同 */
+  var similar = 0;
+  for (var a = 1; a < sents.length; a++){
+    var l1 = contentLen(sents[a-1].text), l2 = contentLen(sents[a].text);
+    if (Math.max(l1, l2) === 0) continue;
+    if (Math.abs(l1 - l2) / Math.max(l1, l2) <= 0.15){
+      var p1 = sents[a-1].text, p2 = sents[a].text;
+      if (p1[0] === p2[0] || p1[p1.length-1] === p2[p2.length-1]) similar++;
+    }
+  }
+  if (similar >= 6) violations += 2;
+  else if (similar >= 3) violations += 1;
+  if (similar >= 3 && hits.length < 30){
+    hits.push({ dim: 2, type: '相邻句式雷同', start: 0, end: 0,
+      reason: '有 ' + similar + ' 对相邻句子长度接近且首尾用字相同',
+      tip: '增加长短句变化，适当使用短句和不完整句',
+      quote: trimQuote(sents.length ? sents[0].text : '', 60) });
+  }
+
+  var score = Math.min(100, violations * 24);
+  return { score: score, hits: hits,
+    evidence: '检出 ' + violations + ' 处句式重复信号（模具超配额 / 句首复读 / 相邻雷同 ' + similar + ' 对）' };
+}
+
+/* 维度4：句子长度规律性 —— 变异系数 CV 映射（越规整分越高） */
+function analyzeSentenceLength(text, ctx){
+  var lens = ctx.sentences.map(function(s){ return contentLen(s.text); })
+                          .filter(function(l){ return l >= 2; });
+  if (lens.length < 4) return { score: 0, hits: [],
+    evidence: '有效句子不足 4 句，跳过规律性统计' };
+
+  var n = lens.length, sum = 0;
+  lens.forEach(function(l){ sum += l; });
+  var mean = sum / n, sq = 0;
+  lens.forEach(function(l){ sq += (l - mean) * (l - mean); });
+  var sd = Math.sqrt(sq / n);
+  var cv = mean > 0 ? sd / mean : 0;
+
+  /* 中文正常散文 CV 多在 0.35–0.6，机械文本常见 0.15–0.30 */
+  var monotony = clamp(Math.round((0.50 - cv) / 0.35 * 100), 0, 100);
+
+  /* 连续 4+ 句长度都落在均值 ±25% 内 → 更加机械 */
+  var streak = 1, best = 1;
+  for (var i = 1; i < n; i++){
+    if (Math.abs(lens[i] - mean) <= mean * 0.25 && Math.abs(lens[i-1] - mean) <= mean * 0.25) streak++;
+    else streak = 1;
+    if (streak > best) best = streak;
+  }
+  if (best >= 4) monotony = Math.min(100, monotony + 10);
+
+  /* 句子太少时降低可信度 */
+  if (n < 6) monotony = Math.min(30, monotony);
+
+  var hits = [];
+  if (monotony >= 60 && hits.length < 30){
+    hits.push({ dim: 3, type: '句子长度过于规整', start: 0, end: 0,
+      reason: '句长变异系数 ' + cv.toFixed(2) + '（越低越机械），最长连续 ' + best + ' 句长度接近均值',
+      tip: '拆一两个长句，或在句中加入 3–8 字的短句，制造节奏起伏',
+      quote: trimQuote(ctx.sentences[0].text, 60) });
+  }
+  return { score: monotony, hits: hits,
+    evidence: '均值 ' + mean.toFixed(1) + ' 字 · 标准差 ' + sd.toFixed(1) + ' · 变异系数 ' + cv.toFixed(2) + ' · 最长同长连句 ' + best };
+}
+
+/* 维度5：抽象表达密度 —— severity 加权密度 */
+function analyzeAbstractWords(text, ctx){
+  var r = scanLexicon(text, LEX_ABSTRACT, ctx.registry, 4);
+  var density = r.raw / Math.max(1, ctx.chars / 200);
+  var score = Math.min(100, Math.round(density * 9));
+  r.hits.forEach(function(h){ h.quote = trimQuote(sentenceOf(ctx.sentences, h.start), 90); });
+  r.evidence = '命中 ' + r.hits.length + ' 处抽象/拔高表达，加权频次 ' + r.raw + '（每 200 字 ' + density.toFixed(1) + '）';
+  r.score = score;
+  return r;
+}
+
+/* 维度6：结构化表达倾向 —— 组合信号制 */
+function analyzeStructure(text, ctx){
+  var signals = 0, hits = [];
+  var paras = ctx.paragraphs;
+  var lower = text;
+
+  function flag(name, reason, tip, quote){
+    signals++;
+    hits.push({ dim: 5, type: name, start: 0, end: 0, reason: reason, tip: tip, quote: trimQuote(quote, 70) });
+  }
+
+  var has1 = lower.indexOf('首先') >= 0, has2 = lower.indexOf('其次') >= 0,
+      has3 = /最后|再次|第三/.test(lower);
+  if (has1 && has2 && has3){
+    flag('序数框架三件套', '「首先→其次→最后」完整序数框架齐现', '删掉序数词框架，按内容逻辑或事件顺序组织',
+         paras.length ? paras[0] : '');
+  }
+  var hasSide = lower.indexOf('一方面') >= 0 && lower.indexOf('另一方面') >= 0;
+  var hasSum = /总的来说|总而言之|综合来看/.test(lower);
+  if (hasSide && hasSum){
+    flag('骑墙三件套', '「一方面…另一方面…总的来说」对举+总结结构齐现', '亮明自己的判断，砍掉两面对冲',
+         paras.length ? paras[paras.length-1] : '');
+  }
+
+  /* 段首序数词占比 > 60%（≥3 段） */
+  if (paras.length >= 3){
+    var ordRe = /^\s*(首先|其次|再次|然后|最后|再者|一方面|另一方面|第[一二三四五六七八九十百]+[、，,.:\s]|其一|其二|其三)/;
+    var ordCount = paras.filter(function(p){ return ordRe.test(p); }).length;
+    if (ordCount / paras.length > 0.6){
+      flag('段首序数化', ordCount + '/' + paras.length + ' 个段落以序数词开头', '让段落由内容自然衔接，而非序号驱动',
+           paras.filter(function(p){ return ordRe.test(p); })[0] || '');
+    }
+  }
+
+  /* 并列分点行占比 > 40%（≥3 行） */
+  var lines = text.split(/\n/).filter(function(l){ return l.trim().length > 0; });
+  if (lines.length >= 3){
+    var bulletRe = /^[\s]*([-–—•·*]|\d{1,2}[.、)．]|[①②③④⑤⑥⑦⑧⑨⑩])\s*/;
+    var bullets = lines.filter(function(l){ return bulletRe.test(l); }).length;
+    if (bullets / lines.length > 0.4 && bullets >= 3){
+      flag('分点罗列化', bullets + ' 行为并列分点结构，占非空行 ' + Math.round(bullets/lines.length*100) + '%',
+           '把部分分点改写成连贯段落', lines.filter(function(l){ return bulletRe.test(l); })[0] || '');
+    }
+  }
+
+  /* 结尾段以总结词开头（总分总结构信号） */
+  if (paras.length >= 2){
+    var lastPara = paras[paras.length-1];
+    if (/^\s*(综上|总之|总而言之|总的来说|总的来看|结语|总结)/.test(lastPara)){
+      flag('标准化总结段', '结尾段以总结性套话开头', '结尾给出具体观点、行动或留白，而非复述全文', lastPara);
+    }
+  }
+
+  /* 四字词排比：X、Y、Z 连续四字顿号结构（只认顿号，避免逗号叙事误报） */
+  var four = text.match(/[\u4e00-\u9fa5]{4}(?:、[\u4e00-\u9fa5]{4}){2,}/g);
+  if (four && four.length >= 1){
+    flag('四字词排比', '检测到 ' + four.length + ' 处三连及以上四字词排比', '保留最有力的一个，其余改写成具体陈述', four[0]);
+  }
+
+  /* 顿号三连（rule of three）≥2 处；纯四字排比已单独计分，此处排除避免重复计分 */
+  var fourRe = /^[\u4e00-\u9fa5]{4}(?:、[\u4e00-\u9fa5]{4})+$/;
+  var tri = (text.match(/[^\s，。、；！？a-zA-Z0-9]{2,8}[、][^\s，。、；！？a-zA-Z0-9]{2,8}[、][^\s，。、；！？a-zA-Z0-9]{2,8}/g) || [])
+            .filter(function(m){ return !fourRe.test(m); });
+  if (tri && tri.length >= 2){
+    flag('三元素罗列', '检测到 ' + tri.length + ' 处「X、Y、Z」式三项罗列', '三项罗列改为两项，或拆成句子', tri[0]);
+  }
+
+  /* 破折号堆砌 */
+  var dash = (text.match(/——/g) || []).length;
+  if (dash >= 3){
+    flag('破折号堆砌', '全文出现 ' + dash + ' 个破折号（——）', '减少破折号，改用逗号或直接陈述', '——');
+  }
+
+  /* 段落长度高度接近（≥4 段且变异小） */
+  if (paras.length >= 4){
+    var plens = paras.map(function(p){ return p.length; });
+    var pm = plens.reduce(function(x,y){ return x+y; }, 0) / plens.length;
+    var pv = 0;
+    plens.forEach(function(l){ pv += (l-pm)*(l-pm); });
+    var pcv = pm > 0 ? Math.sqrt(pv/plens.length) / pm : 0;
+    if (pcv < 0.25){
+      flag('段落节奏雷同', '各段长度变异系数仅 ' + pcv.toFixed(2) + '，节奏过于整齐', '让段落长短交错，重要观点单独成段', paras[0]);
+    }
+  }
+
+  var score = Math.min(100, signals * 20);
+  return { score: score, hits: hits, evidence: '检出 ' + signals + ' 类结构化信号' };
+}
+
+/* =========================================================
+ * 五、综合评分（PRD 5.3：S = Σ Wi·Si，四舍五入显示）
+ * ========================================================= */
+var analyzers = [analyzeConnectors, analyzeOpenings, analyzeRepetition,
+                 analyzeSentenceLength, analyzeAbstractWords, analyzeStructure];
+
+function runAnalysis(text){
+  var sentences = splitSentences(text);
+  var paragraphs = splitParagraphs(text);
+  var ctx = {
+    text: text,
+    sentences: sentences,
+    paragraphs: paragraphs,
+    chars: displayLen(text),
+    registry: makeRegistry()
+  };
+
+  /* 执行顺序体现去重优先级：开头结尾 > 连接词 > 抽象词 */
+  var order = [1, 0, 4, 2, 3, 5];
+  var results = new Array(6);
+  order.forEach(function(idx){ results[idx] = analyzers[idx](text, ctx); });
+
+  /* 六维度得分（D1 连接词、D5 抽象词函数内部已用 registry，但 order 里先跑的是 1/0/4） */
+  var total = 0;
+  results.forEach(function(r, i){ total += DIMS[i].weight * clamp(r.score, 0, 100); });
+  var score = clamp(Math.round(total), 0, 100);
+
+  /* 汇总可疑表达（带词典命中的优先展示，按维度顺序） */
+  var allHits = [];
+  results.forEach(function(r){ (r.hits || []).forEach(function(h){ allHits.push(h); }); });
+
+  return {
+    score: score,
+    grade: gradeOf(score),
+    dims: results,
+    hits: allHits,
+    stats: { chars: ctx.chars, sentences: sentences.length, paragraphs: paragraphs.length },
+    shortText: ctx.chars < 300
+  };
+}
+
+/* 检测结论：等级描述 + 最突出的两个维度 */
+function buildConclusion(res){
+  var g = res.grade;
+  if (res.score <= 40) return g.desc;
+  var ranked = res.dims.map(function(r, i){ return { i: i, w: DIMS[i].weight * r.score }; })
+                       .sort(function(a, b){ return b.w - a.w; });
+  var a = DIMS[ranked[0].i].name, b = DIMS[ranked[1].i].name;
+  if (res.score <= 60) return '存在比较明显的模板化表达，主要集中在「' + a + '」「' + b + '」两个维度。';
+  if (res.score <= 80) return '存在多种机械化表达特征，「' + a + '」「' + b + '」问题突出，建议系统性改写。';
+  return '模板化表达特征高度集中，「' + a + '」「' + b + '」尤其明显，建议大幅改写后复测。';
+}
+
+/* 修改建议（PRD 4.5 规则表） */
+var ADVICE_TABLE = [
+  { dir: '减少机械性的首先、其次、最后，用自然过渡或直接删除',
+    ex: ['首先，价格更便宜。其次，质量更好。', '价格便宜，质量也好。'] },
+  { dir: '从具体事件、个人经历或实际问题切入，删掉宏观背景铺垫',
+    ex: ['在当今快速发展的时代，人工智能正在改变生活。', '上周三下午，我在便利店排队结账，前面的人用的是刷掌支付。'] },
+  { dir: '增加不同句式和长短句变化，合并或拆分相似句式',
+    ex: ['我们不难发现，效率提升了。我们不难发现，成本下降了。', '效率上去了，成本反倒降了。'] },
+  { dir: '调整段落节奏，拆分长句、穿插 3–8 字短句',
+    ex: ['在整体节奏保持稳定的同时适当制造起伏变化。', '整体节奏稳。但要有起伏。短句就有这个用。'] },
+  { dir: '加入真实案例、具体数据和细节，替换空泛概念',
+    ex: ['全面提升用户体验。', '下单步骤从 5 步减到 2 步。'] },
+  { dir: '适当调整分点和段落结构，减少总分总套路',
+    ex: ['首先…其次…最后…综上所述…', '按事情本来的顺序讲，结尾给一个具体观点。'] }
+];
+
+function buildAdvices(res){
+  var out = [];
+  var ranked = res.dims.map(function(r, i){ return { i: i, score: r.score, w: DIMS[i].weight * r.score }; })
+                       .sort(function(a, b){ return b.w - a.w; });
+  ranked.forEach(function(item){
+    if (out.length >= 4) return;
+    if (item.score >= 41){
+      var tb = ADVICE_TABLE[item.i];
+      out.push({ dim: DIMS[item.i], score: item.score, dir: tb.dir, ex: tb.ex });
+    }
+  });
+  return out;
+}
+
+/* =========================================================
+ * 六、报告文本（复制用）
+ * ========================================================= */
+function buildReportText(res){
+  var d = new Date();
+  var pad = function(x){ return (x < 10 ? '0' : '') + x; };
+  var lines = [];
+  lines.push('【AI 味检测报告】');
+  lines.push('检测时间：' + d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()));
+  lines.push('AI 味指数：' + res.score + ' / 100（' + res.grade.name + '）');
+  lines.push('检测结论：' + buildConclusion(res));
+  lines.push('文本统计：约 ' + res.stats.chars + ' 字 · ' + res.stats.sentences + ' 句 · ' + res.stats.paragraphs + ' 段');
+  if (res.shortText) lines.push('（提示：文本较短，不足 300 字，结果仅供参考）');
+  lines.push('');
+  lines.push('■ 六维度评分');
+  DIMS.forEach(function(dm, i){
+    lines.push((i+1) + '. ' + dm.name + '（权重 ' + Math.round(dm.weight*100) + '%）：' + res.dims[i].score + ' 分');
+  });
+  lines.push('');
+  lines.push('■ 可疑表达定位（共 ' + res.hits.length + ' 处）');
+  var shown = res.hits.slice(0, 10);
+  shown.forEach(function(h, i){
+    lines.push((i+1) + '.「' + trimQuote(h.quote || h.word || '', 60) + '」');
+    lines.push('   类型：' + h.type + '｜原因：' + h.reason + (h.tip ? '｜建议：' + h.tip : ''));
+  });
+  if (res.hits.length > 10) lines.push('……等共 ' + res.hits.length + ' 处');
+  lines.push('');
+  lines.push('■ 降低 AI 味建议');
+  var advices = buildAdvices(res);
+  if (advices.length === 0){
+    lines.push('整体表达自然，未发现需要重点修改的维度，继续保持。');
+  } else {
+    advices.forEach(function(a, i){
+      lines.push((i+1) + '. ' + a.dim.name + '（' + a.score + ' 分）：' + a.dir);
+      lines.push('   示例：' + a.ex[0] + ' → ' + a.ex[1]);
+    });
+  }
+  lines.push('');
+  lines.push('——');
+  lines.push('免责声明：本工具通过预设文本规则分析语言风格，仅供参考。AI 味指数不代表文本由 AI 生成的概率，不能作为判断文章作者身份的依据。');
+  lines.push('（由 AI 味检测器生成 · 本地运行 · 不上传文本）');
+  return lines.join('\n');
+}
+
+/* =========================================================
+ * 七、示例文本（同时作为算法校准基准）
+ * ========================================================= */
+var SAMPLES = {
+human: '楼下煎饼摊换了新师傅。\n我常买的那家煎饼摊，上个月悄悄换了人。以前的老王头总是六点半出摊，铁板擦得发亮，鸡蛋磕下去"滋啦"一声脆响。新来的小伙子六点五十才到，围裙上还沾着昨天的油点。\n"加几个蛋？"他问。我说跟以前一样，一个。他愣了一下，大概没人这么点过。老王头的煎饼是薄脆加倍、酱多葱花少，五块五。小伙子的煎饼六块，薄脆只给一份，但酱里多了芝麻，香得很。\n说不上哪家更好吃。就是有一天加班到九点，路过摊子，小伙子居然还开着，铁板边上温着一排没卖完的火腿肠。他认出我，多打了个蛋，摆摆手，没要钱。\n城市里的小生意，就这样。你方唱罢我登场，煎饼的味道差不了太多，差的是那点人味儿。',
+
+ai: '在当今快速发展的时代，人工智能正在深刻改变我们的生活方式，教育领域的变革尤为显著。随着技术的不断发展，传统的教学模式正在被重新定义，新的可能性也在不断涌现。\n首先，人工智能为个性化学习提供了强有力的支撑，让因材施教、有教无类、寓教于乐成为可能。其次，教学效率得到了全面提升，智能批改与学情分析为一线教师全面赋能。与此同时，教师可以从繁重的重复性工作中解放出来，投入更多精力进行教学设计与创新。\n值得注意的是，个性化学习并不意味着教师的缺席，而是帮助教师更好地了解每一位学生。最后，教育公平的推进也具有重要的意义，技术让优质资源得以更加广泛地触达。一方面，城乡教育差距有望进一步缩小，另一方面，新的数字鸿沟也可能随之出现。总的来说，教育公平的实现依然任重道远，需要各方持续投入。\n综上所述，人工智能与教育的深度融合，不仅体现了技术进步的核心价值，更是开启了教育多元化的新篇章。未来，我们有理由相信，这场系统性变革将为教育行业带来更加深远的影响，让我们拭目以待。',
+
+mixed: '表姐家的孩子上小学四年级，这学期语文作业用上了 AI 批改系统。她跟我抱怨：老师批得快了，评语却总是一个模子——"结构清晰，论证充分"，八个字，全班通用。\n值得注意的是，AI 进课堂确实有实在的好处。首先，错别字和语病当场就能标出来，省了老师不少时间。其次，系统会把全班的常错点汇总成表格，期末复习直接照着来。与此同时，家长在手机上也能看到批改报告。不可否认，效率确实高，批一套作文从两小时缩到十分钟，校长管这叫"智慧赋能"，学校宣传栏上写着"全面提升教学质量"。\n但问题也摆在眼前：孩子们的作文越长越像，开头清一色"在我的记忆长河里"，写起人来一板一眼、四平八稳、千篇一律。一方面，我们希望技术把老师从重复劳动里解放出来；另一方面，又怕孩子学不会自己琢磨。总的来说，工具好不好，全看人怎么用。由此可见，大人不能偷懒。\n表姐的办法很土，也很管用——AI 批完，她自己再念一遍，哪里不像"人话"，就让孩子重写。用她的话说：AI 不是替代老师，而是给老师打下手。就这么点事。技术进教育，慢一点没关系，别把孩子教成模板就行。不过未来，我们有理由相信，会用工具的老师能省出更多时间，带孩子多读几本闲书。'
+};
+
+/* =========================================================
+ * 八、可视化渲染
+ * ========================================================= */
+var easeOut = function(t){ return 1 - Math.pow(1 - t, 3); };
+
+/* 分数环 + 数字滚动 */
+function renderRing(score, hex){
+  var bar = $('ring-bar'), num = $('ring-score');
+  bar.style.transition = 'none';
+  bar.style.strokeDashoffset = '100';
+  bar.style.stroke = hex;
+  void bar.getBoundingClientRect(); /* 强制重排，保证动画生效 */
+  bar.style.transition = 'stroke-dashoffset .9s cubic-bezier(.22,.61,.36,1)';
+  bar.style.strokeDashoffset = String(100 - score);
+  var t0 = null;
+  function step(ts){
+    if (!t0) t0 = ts;
+    var p = Math.min(1, (ts - t0) / 900);
+    num.textContent = Math.round(easeOut(p) * score);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+  num.style.color = hex;
+}
+
+/* 六维度雷达图（手写 SVG） */
+function renderRadar(scores){
+  var svg = $('radar-svg');
+  svg.innerHTML = '';
+  var NS = 'http://www.w3.org/2000/svg';
+  var cx = 165, cy = 152, R = 104, N = 6;
+
+  function pt(i, r){
+    var ang = -Math.PI/2 + i * 2 * Math.PI / N;
+    return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+  }
+  function poly(points){
+    return points.map(function(p){ return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+  }
+  /* 网格环 20%..100% */
+  for (var g = 5; g >= 1; g--){
+    var ringPts = [];
+    for (var i = 0; i < N; i++) ringPts.push(pt(i, R * g / 5));
+    var pg = document.createElementNS(NS, 'polygon');
+    pg.setAttribute('points', poly(ringPts));
+    pg.setAttribute('fill', g === 5 ? '#f3f4fd' : 'none');
+    pg.setAttribute('stroke', '#e2e4f3');
+    pg.setAttribute('stroke-width', '1');
+    svg.appendChild(pg);
+  }
+  /* 轴线与标签 */
+  var labelAnchor = ['middle','start','start','middle','end','end'];
+  var labelDy = ['-6','4','4','16','4','-6'];
+  for (var k = 0; k < N; k++){
+    var outer = pt(k, R), inner = pt(k, R * 0.2);
+    var ln = document.createElementNS(NS, 'line');
+    ln.setAttribute('x1', inner[0]); ln.setAttribute('y1', inner[1]);
+    ln.setAttribute('x2', outer[0]); ln.setAttribute('y2', outer[1]);
+    ln.setAttribute('stroke', '#e2e4f3');
+    svg.appendChild(ln);
+    var lab = pt(k, R + 26);
+    var tx = document.createElementNS(NS, 'text');
+    tx.setAttribute('x', lab[0]); tx.setAttribute('y', lab[1]);
+    tx.setAttribute('text-anchor', labelAnchor[k]);
+    tx.setAttribute('dy', labelDy[k]);
+    tx.setAttribute('font-size', '13');
+    tx.setAttribute('font-weight', '600');
+    tx.setAttribute('fill', '#5a6478');
+    tx.textContent = DIMS[k].short;
+    svg.appendChild(tx);
+    var sc = pt(k, R + 26);
+    var tv = document.createElementNS(NS, 'text');
+    tv.setAttribute('x', sc[0]); tv.setAttribute('y', sc[1]);
+    tv.setAttribute('text-anchor', labelAnchor[k]);
+    tv.setAttribute('dy', '18');
+    tv.setAttribute('font-size', '12');
+    tv.setAttribute('font-weight', '700');
+    tv.setAttribute('fill', DIMS[k].color);
+    tv.textContent = '';
+    tv.dataset.dim = k;
+    svg.appendChild(tv);
+  }
+  /* 数据多边形（动画） */
+  var shape = document.createElementNS(NS, 'polygon');
+  shape.setAttribute('fill', 'rgba(99,102,241,.25)');
+  shape.setAttribute('stroke', '#6366f1');
+  shape.setAttribute('stroke-width', '2.5');
+  shape.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(shape);
+
+  var dots = [];
+  for (var d = 0; d < N; d++){
+    var c = document.createElementNS(NS, 'circle');
+    c.setAttribute('r', '3.5');
+    c.setAttribute('fill', DIMS[d].color);
+    svg.appendChild(c);
+    dots.push(c);
+  }
+  var t0 = null;
+  function frame(ts){
+    if (!t0) t0 = ts;
+    var p = easeOut(Math.min(1, (ts - t0) / 750));
+    var pts = [];
+    for (var i2 = 0; i2 < N; i2++){
+      var r = R * (scores[i2] / 100) * p;
+      var q = pt(i2, r);
+      pts.push(q);
+      dots[i2].setAttribute('cx', q[0]); dots[i2].setAttribute('cy', q[1]);
+    }
+    shape.setAttribute('points', poly(pts));
+    svg.querySelectorAll('text[data-dim]').forEach(function(tx){
+      var idx = +tx.dataset.dim;
+      tx.textContent = Math.round(scores[idx] * p);
+    });
+    if (p < 1) requestAnimationFrame(frame);
+    else {
+      svg.querySelectorAll('text[data-dim]').forEach(function(tx){
+        tx.textContent = scores[+tx.dataset.dim];
+      });
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* 维度卡片 */
+function renderDims(res){
+  var grid = $('dims-grid');
+  grid.innerHTML = '';
+  res.dims.forEach(function(r, i){
+    var dm = DIMS[i];
+    var card = el('div', 'dim-card');
+    var head = el('div', 'dim-head');
+    var left = el('div');
+    left.appendChild(el('div', 'dim-name', dm.name));
+    left.appendChild(el('div', 'dim-weight', '权重 ' + Math.round(dm.weight*100) + '%'));
+    head.appendChild(left);
+    head.appendChild(el('div', 'dim-score', r.score + ''));
+    card.appendChild(head);
+    var bar = el('div', 'dim-bar');
+    var fill = el('div', 'dim-bar-fill');
+    fill.style.background = 'linear-gradient(90deg,' + dm.color + ',' + dm.color + 'cc)';
+    bar.appendChild(fill);
+    card.appendChild(bar);
+    card.appendChild(el('div', 'dim-evidence', (r.evidence || '') + ''));
+    grid.appendChild(card);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ fill.style.width = clamp(r.score,3,100) + '%'; }); });
+  });
+}
+
+/* 可疑表达列表 */
+function renderHits(res){
+  var list = $('hits-list');
+  list.innerHTML = '';
+  $('hits-count').textContent = '共 ' + res.hits.length + ' 处';
+  if (res.hits.length === 0){
+    list.appendChild(el('div', 'hits-empty', '未检测到典型可疑表达，整体较为自然。'));
+    return;
+  }
+  var shown = res.hits.slice(0, 40);
+  shown.forEach(function(h){
+    var item = el('div', 'hit-item');
+    item.style.borderLeftColor = DIMS[h.dim].color;
+    item.appendChild(el('div', 'hit-quote', h.quote || h.word || ''));
+    var meta = el('div', 'hit-meta');
+    var badge = el('span', 'hit-type', h.type);
+    badge.style.background = DIMS[h.dim].color;
+    meta.appendChild(badge);
+    meta.appendChild(el('span', 'hit-reason', h.reason));
+    item.appendChild(meta);
+    if (h.tip){
+      var tip = el('div', 'hit-tip');
+      tip.appendChild(el('b', null, '建议：'));
+      tip.appendChild(document.createTextNode(h.tip));
+      item.appendChild(tip);
+    }
+    list.appendChild(item);
+  });
+  if (res.hits.length > 40){
+    list.appendChild(el('div', 'hits-empty', '……等共 ' + res.hits.length + ' 处，仅展示前 40 处。'));
+  }
+}
+
+/* 修改建议 */
+function renderAdvices(res){
+  var ol = $('advice-list');
+  ol.innerHTML = '';
+  var advices = buildAdvices(res);
+  if (advices.length === 0){
+    ol.appendChild(el('div', 'advice-empty', '整体表达自然，未发现需要重点修改的维度，继续保持。'));
+    return;
+  }
+  advices.forEach(function(a, i){
+    var li = el('li');
+    var title = el('div', 'advice-title');
+    title.appendChild(el('span', 'no', String(i+1)));
+    title.appendChild(document.createTextNode(a.dim.name + '（' + a.score + ' 分）'));
+    li.appendChild(title);
+    li.appendChild(el('div', 'advice-dir', a.dir));
+    var ex = el('div', 'advice-example');
+    ex.appendChild(document.createTextNode(a.ex[0]));
+    ex.appendChild(el('span', 'arrow', '  →  '));
+    ex.appendChild(document.createTextNode(a.ex[1]));
+    li.appendChild(ex);
+    ol.appendChild(li);
+  });
+}
+
+/* 总渲染 */
+var lastResult = null;
+function renderResult(res){
+  lastResult = res;
+  $('result').hidden = false;
+  renderRing(res.score, res.grade.hex);
+  $('grade-label').textContent = res.grade.name;
+  $('grade-label').style.color = res.grade.hex;
+  $('conclusion-text').textContent = buildConclusion(res);
+  $('note-short').hidden = !res.shortText;
+  $('stat-chars').textContent = '约 ' + res.stats.chars + ' 字';
+  $('stat-sents').textContent = res.stats.sentences + ' 句';
+  $('stat-paras').textContent = res.stats.paragraphs + ' 段';
+  renderRadar(res.dims.map(function(r){ return r.score; }));
+  renderDims(res);
+  renderHits(res);
+  renderAdvices(res);
+}
+
+/* =========================================================
+ * 九、Canvas 分享图（P1）
+ * ========================================================= */
+function exportImage(res){
+  var W = 750, H = 1160, S = 2;
+  var cv = document.createElement('canvas');
+  cv.width = W * S; cv.height = H * S;
+  var ctx = cv.getContext('2d');
+  ctx.scale(S, S);
+
+  /* 背景 */
+  var grd = ctx.createLinearGradient(0, 0, W, H);
+  grd.addColorStop(0, '#4f46e5'); grd.addColorStop(1, '#7c3aed');
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+
+  ctx.textAlign = 'center';
+  /* 顶部品牌 */
+  ctx.fillStyle = 'rgba(255,255,255,.92)';
+  ctx.font = '700 30px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('AI 味检测器', W/2, 78);
+  ctx.font = '400 20px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,.75)';
+  ctx.fillText('测测你的文章有多浓的 AI 味？', W/2, 114);
+
+  /* 分数环 */
+  var cx = W/2, cy = 320, r = 128;
+  ctx.lineWidth = 26; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255,255,255,.18)';
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + (res.score/100) * Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.font = '800 92px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(String(res.score), cx, cy + 18);
+  ctx.font = '500 22px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ctx.fillText('AI 味指数', cx, cy + 62);
+
+  /* 等级 */
+  ctx.font = '800 42px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = '#fff';
+  ctx.fillText(res.grade.name, W/2, 540);
+
+  /* 结论（换行截断） */
+  ctx.font = '400 22px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,.88)';
+  var concl = buildConclusion(res);
+  var words = concl.split(''), line = '', lines = [];
+  for (var i = 0; i < words.length; i++){
+    if (ctx.measureText(line + words[i]).width > 620){ lines.push(line); line = words[i]; }
+    else line += words[i];
+  }
+  lines.push(line);
+  lines = lines.slice(0, 2);
+  lines.forEach(function(ln, idx){ ctx.fillText(ln, W/2, 596 + idx * 34); });
+
+  /* 六维度条 */
+  var barTop = 720, barH = 62, gap = 14;
+  DIMS.forEach(function(dm, idx){
+    var y = barTop + idx * (barH + gap);
+    ctx.fillStyle = 'rgba(255,255,255,.12)';
+    roundRect(ctx, 60, y, W - 120, barH, 14); ctx.fill();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.font = '600 21px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(dm.name, 84, y + 27);
+    ctx.font = '500 16px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,.6)';
+    ctx.fillText('权重 ' + Math.round(dm.weight*100) + '%', 84, y + 49);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fff';
+    ctx.font = '800 24px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(res.dims[idx].score + '', W - 84, y + 38);
+    /* 分数条 */
+    var bw = (W - 120 - 210 - 30 - 74);
+    ctx.fillStyle = 'rgba(255,255,255,.22)';
+    roundRect(ctx, 60 + 210 + 30, y + barH/2 - 4, bw, 8, 4); ctx.fill();
+    ctx.fillStyle = '#fff';
+    roundRect(ctx, 60 + 210 + 30, y + barH/2 - 4, Math.max(6, bw * res.dims[idx].score/100), 8, 4); ctx.fill();
+    ctx.textAlign = 'center';
+  });
+
+  /* 底部统计与声明 */
+  ctx.font = '400 20px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ctx.fillText('约 ' + res.stats.chars + ' 字 · ' + res.stats.sentences + ' 句 · ' + res.stats.paragraphs + ' 段', W/2, H - 120);
+  ctx.font = '400 16px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  ctx.fillText('指数仅供参考，不代表文本由 AI 生成的概率', W/2, H - 88);
+  ctx.fillText('本地运行 · 不调用大模型 · 不上传文本', W/2, H - 60);
+
+  /* 下载 */
+  var a = document.createElement('a');
+  a.href = cv.toDataURL('image/png');
+  a.download = 'AI味检测报告-' + res.score + '分.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* =========================================================
+ * 十、交互
+ * ========================================================= */
+var inputEl = $('input-text'), hintEl = $('input-hint'), countEl = $('char-count'),
+    detectBtn = $('btn-detect');
+var MIN_CHARS = 100, MAX_CHARS = 20000;
+
+function updateInputState(){
+  var len = displayLen(inputEl.value);
+  countEl.textContent = len + ' / 20000 字';
+  countEl.classList.toggle('over', len >= MAX_CHARS);
+  if (inputEl.value.length === 0){
+    hintEl.hidden = true;
+    detectBtn.disabled = true;
+  } else if (len < MIN_CHARS){
+    hintEl.hidden = false;
+    hintEl.className = 'input-hint warn';
+    hintEl.textContent = '⚠️ 文本内容较短，建议输入至少 100 个字符，以获得更有参考价值的分析结果。';
+    detectBtn.disabled = true;
+  } else if (len >= MAX_CHARS){
+    hintEl.hidden = false;
+    hintEl.className = 'input-hint danger';
+    hintEl.textContent = '⚠️ 已达 20000 字上限，请缩短文本后再检测。';
+    detectBtn.disabled = false;
+  } else {
+    hintEl.hidden = true;
+    detectBtn.disabled = false;
+  }
+}
+
+function doDetect(){
+  var text = inputEl.value.trim();
+  if (displayLen(text) < MIN_CHARS){
+    showToast('文本太短，至少需要 100 个字符');
+    return;
+  }
+  detectBtn.classList.add('loading');
+  detectBtn.disabled = true;
+  setTimeout(function(){
+    try {
+      var res = runAnalysis(text);
+      renderResult(res);
+      $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } finally {
+      detectBtn.classList.remove('loading');
+      detectBtn.disabled = false;
+    }
+  }, 60);
+}
+
+inputEl.addEventListener('input', updateInputState);
+inputEl.addEventListener('keydown', function(e){
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); if (!detectBtn.disabled) doDetect(); }
+});
+
+detectBtn.addEventListener('click', doDetect);
+
+$('btn-clear').addEventListener('click', function(){
+  inputEl.value = '';
+  $('result').hidden = true;
+  lastResult = null;
+  updateInputState();
+  inputEl.focus();
+  showToast('已清空文本与检测结果');
+});
+
+document.querySelectorAll('.chip[data-sample]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    inputEl.value = SAMPLES[btn.dataset.sample];
+    $('result').hidden = true;
+    updateInputState();
+    inputEl.focus();
+    showToast('已加载示例文本，点击「开始检测」查看结果');
+  });
+});
+
+$('btn-again').addEventListener('click', function(){
+  $('result').hidden = true;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(function(){ inputEl.focus(); inputEl.select(); }, 450);
+});
+
+$('btn-copy').addEventListener('click', function(){
+  if (!lastResult) return;
+  var text = buildReportText(lastResult);
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('📋 检测报告已复制到剪贴板'); }
+    catch (err){ showToast('复制失败，请手动复制'); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      showToast('📋 检测报告已复制到剪贴板');
+    }, fallback);
+  } else fallback();
+});
+
+$('btn-image').addEventListener('click', function(){
+  if (!lastResult) return;
+  try {
+    exportImage(lastResult);
+    showToast('🖼️ 分享图片已生成，正在下载');
+  } catch (err){
+    showToast('图片生成失败：' + err.message);
+  }
+});
+
+/* 调试/自测钩子（不影响功能，便于控制台验证） */
+window.AFD = {
+  runAnalysis: runAnalysis,
+  buildReportText: buildReportText,
+  SAMPLES: SAMPLES,
+  DIMS: DIMS
+};
+
+updateInputState();
+</script>
+</body>
+</html>
