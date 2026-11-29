@@ -243,7 +243,7 @@ JS = """
     ctx.fillStyle = T.ink; ctx.font = T.copyrightFont;
     ctx.fillText('© 2026 AI技术漫学 · AI味检测器', W/2, 1352);
     ctx.fillStyle = T.sub; ctx.font = T.smallFont;
-    ctx.fillText('纯本地运行 · 不上传文本 · AI 味指数仅供参考，不代表 AI 生成概率', W/2, 1384);
+    ctx.fillText('AI 味指数仅供参考，不代表 AI 生成概率', W/2, 1384);
   }
 
   /* 分享图预览：检测完成后把分享图画进结果卡（独占一行，flex-basis:100%，不挤压评分列） */
@@ -290,7 +290,7 @@ JS = """
   var f = document.querySelector('body > footer');
   if (!f){ f = document.createElement('footer'); document.body.appendChild(f); }
   f.className = 'site-footer';
-  f.innerHTML = '© 2026 <b>AI技术漫学</b> · AI味检测器 v2.3 · 纯本地运行，文本不上传';
+  f.innerHTML = '© 2026 <b>AI技术漫学</b> · AI味检测器 v2.3 · 检测结果仅供参考';
 
   /* 方向署名（竖排侧签） */
   if (T.sideMark) {

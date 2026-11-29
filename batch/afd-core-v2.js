@@ -782,7 +782,7 @@ function buildReportText(res){
   for (i = 0; i < advices.length; i++) lines.push('  ' + (i + 1) + '. ' + advices[i].dir);
   lines.push('');
   lines.push('免责声明：本工具通过预设文本规则分析语言风格，仅供参考。AI 味指数不代表文本由 AI 生成的概率，不能作为判断文章作者身份的依据。');
-  lines.push('（由 AI 味检测器 v2 生成 · 本地运行 · 不上传文本）');
+  lines.push('（由 AI味检测器 v2 生成）');
   return lines.join('\n');
 }
 
