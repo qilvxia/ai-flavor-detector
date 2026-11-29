@@ -176,7 +176,7 @@ JS = """
 
     /* 顶部：品牌行（左）+ 署名（右），无生成时间 */
     ctx.fillStyle = T.ink; ctx.font = T.brandFont;
-    ctx.fillText('AI 味检测器', 48, 88);
+    ctx.fillText('AI味检测器', 48, 88);
     ctx.fillStyle = T.sub; ctx.font = T.monoFont;
     ctx.fillText('ai-flavor-detector · v2.1', 48, 116);
     ctx.textAlign = 'right';
@@ -241,7 +241,7 @@ JS = """
     ctx.strokeStyle = T.line; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(48,1312); ctx.lineTo(W-48,1312); ctx.stroke();
     ctx.fillStyle = T.ink; ctx.font = T.copyrightFont;
-    ctx.fillText('© 2026 AI技术漫学 · AI 味检测器', W/2, 1352);
+    ctx.fillText('© 2026 AI技术漫学 · AI味检测器', W/2, 1352);
     ctx.fillStyle = T.sub; ctx.font = T.smallFont;
     ctx.fillText('纯本地运行 · 不上传文本 · AI 味指数仅供参考，不代表 AI 生成概率', W/2, 1384);
   }
@@ -294,7 +294,7 @@ JS = """
   var f = document.querySelector('body > footer');
   if (!f){ f = document.createElement('footer'); document.body.appendChild(f); }
   f.className = 'site-footer';
-  f.innerHTML = '© 2026 <b>AI技术漫学</b> · AI 味检测器 v2.1 · 纯本地运行，文本不上传';
+  f.innerHTML = '© 2026 <b>AI技术漫学</b> · AI味检测器 v2.1 · 纯本地运行，文本不上传';
 
   /* 方向署名（竖排侧签） */
   if (T.sideMark) {

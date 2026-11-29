@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="AI 味检测器：纯本地、纯规则的文本风格分析工具。粘贴一段文字，看看机械化表达、模板化句式和套路化结构有多浓。不调用大模型，不上传文本。">
-<title>AI 味检测器 · 测测你的文章有多浓的 AI 味？</title>
+<meta name="description" content="AI味检测器：纯本地、纯规则的文本风格分析工具。粘贴一段文字，看看机械化表达、模板化句式和套路化结构有多浓。不调用大模型，不上传文本。">
+<title>AI味检测器 · 测测你的文章有多浓的 AI 味？</title>
 <style>
 /* ================= 基础与变量 ================= */
 [hidden]{display:none !important}
@@ -155,8 +155,17 @@ textarea#input-text::placeholder{color:#a7aebf}
 
 /* 六维度 */
 .dims-flex{display:flex;gap:30px;align-items:flex-start}
-.radar-wrap{flex:0 0 330px;max-width:100%}
+.radar-col{flex:0 0 330px;max-width:100%;display:flex;flex-direction:column;gap:14px}
+.radar-wrap{max-width:100%}
 .radar-wrap svg{width:100%;height:auto;display:block}
+.contrib{border:1px solid var(--line);border-radius:2px;background:var(--card);padding:13px 15px 11px}
+.contrib-title{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--ink-2)}
+.contrib-row{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px}
+.contrib-row .cname{flex:0 0 60px;color:var(--ink-2)}
+.contrib-row .ctrack{flex:1;height:9px;background:#efece0;border-radius:2px;overflow:hidden}
+.contrib-row .cbar{display:block;height:100%;border-radius:2px}
+.contrib-row .cval{flex:0 0 46px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.contrib-sum{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2);text-align:center}
 .dims-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
 .dim-card{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:#fdfdff}
 .dim-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -232,7 +241,7 @@ footer{padding:34px 0 44px;text-align:center;font-size:12.5px;color:var(--ink-3)
   .stat-chips,.badges{justify-content:center}
   .score-right{width:100%}
   .dims-flex{flex-direction:column;align-items:stretch}
-  .radar-wrap{flex:none;margin:0 auto;max-width:320px}
+  .radar-col{flex:none;max-width:320px;margin:0 auto}
   .input-footer{flex-direction:column;align-items:stretch}
   .input-actions{width:100%;flex-direction:column;align-items:stretch;gap:10px}
   .input-actions .btn{width:100%}
@@ -312,7 +321,7 @@ footer.site-footer b{color:#b02e24;font-weight:700}
   <div class="container topbar-inner">
     <a class="brand" href="#top">
       <span class="logo" aria-hidden="true">味</span>
-      <span>AI 味检测器</span>
+      <span>AI味检测器</span>
       <span class="ver">v2.1</span>
     </a>
     <a class="nav-link" href="#about">关于工具</a>
@@ -383,7 +392,10 @@ footer.site-footer b{color:#b02e24;font-weight:700}
     <div class="card reveal" style="animation-delay:.06s">
       <h2>八维度分析</h2>
       <div class="dims-flex">
-        <div class="radar-wrap"><svg id="radar-svg" viewBox="0 0 360 300" role="img" aria-label="八维度雷达图"></svg></div>
+        <div class="radar-col">
+          <div class="radar-wrap"><svg id="radar-svg" viewBox="0 0 360 312" role="img" aria-label="八维度雷达图"></svg></div>
+          <div class="contrib" id="contrib"></div>
+        </div>
         <div class="dims-grid" id="dims-grid"></div>
       </div>
     </div>
@@ -409,7 +421,7 @@ footer.site-footer b{color:#b02e24;font-weight:700}
   <!-- 关于 -->
   <section class="card about" id="about">
     <h2>关于工具</h2>
-    <p><b>AI 味检测器</b>是一款纯前端、纯规则的中英文文本风格分析工具。它把「AI 味」拆解为八个可量化维度——模板化连接词、套路化开头结尾、句式重复、句长规律性、抽象空泛表达、结构化模板、表达多样性、虚化限定——加权合成 0–100 的「AI 味指数」，并结合语域识别与反向降权信号（具体数据、口语词、第一人称等）防止规范化文体误伤，给出可疑表达定位与修改建议。</p>
+    <p><b>AI味检测器</b>是一款纯前端、纯规则的中英文文本风格分析工具。它把「AI 味」拆解为八个可量化维度——模板化连接词、套路化开头结尾、句式重复、句长规律性、抽象空泛表达、结构化模板、表达多样性、虚化限定——加权合成 0–100 的「AI 味指数」，并结合语域识别与反向降权信号（具体数据、口语词、第一人称等）防止规范化文体误伤，给出可疑表达定位与修改建议。</p>
     <div class="principle-grid">
       <div class="principle"><div class="ico">🖥️</div><div class="t">本地运行</div><div class="d">双击 HTML 文件即可使用，断网也能检测</div></div>
       <div class="principle"><div class="ico">🚫</div><div class="t">不调用大模型</div><div class="d">全部逻辑为预设词典与统计规则，透明可解释</div></div>
@@ -423,7 +435,7 @@ footer.site-footer b{color:#b02e24;font-weight:700}
 </main>
 
 <footer>
-  AI 味检测器 v2.1 · 纯前端单文件应用 · 检测结果仅供参考
+  AI味检测器 v2.1 · 纯前端单文件应用 · 检测结果仅供参考
 </footer>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1235,7 +1247,7 @@ function buildReportText(res){
   for (i = 0; i < advices.length; i++) lines.push('  ' + (i + 1) + '. ' + advices[i].dir);
   lines.push('');
   lines.push('免责声明：本工具通过预设文本规则分析语言风格，仅供参考。AI 味指数不代表文本由 AI 生成的概率，不能作为判断文章作者身份的依据。');
-  lines.push('（由 AI 味检测器 v2 生成 · 本地运行 · 不上传文本）');
+  lines.push('（由 AI味检测器 v2 生成 · 本地运行 · 不上传文本）');
   return lines.join('\n');
 }
 
@@ -1307,22 +1319,22 @@ function renderRadar(scores){
     var ang = -Math.PI/2 + k * 2 * Math.PI / N;
     var cosA = Math.cos(ang), sinA = Math.sin(ang);
     var anchor = Math.abs(cosA) < 0.3 ? 'middle' : (cosA > 0 ? 'start' : 'end');
-    var dy = sinA < -0.7 ? '-6' : (sinA > 0.7 ? '16' : '4');
+    /* 名称与分数同锚点纵向堆叠（底部分差 13px，修复底部角度标签重叠） */
+    var base = sinA < -0.7 ? -10 : (sinA > 0.7 ? 14 : 3);
     var lab = pt(k, R + 20);
     var tx = document.createElementNS(NS, 'text');
     tx.setAttribute('x', lab[0]); tx.setAttribute('y', lab[1]);
     tx.setAttribute('text-anchor', anchor);
-    tx.setAttribute('dy', dy);
+    tx.setAttribute('dy', base);
     tx.setAttribute('font-size', '12');
     tx.setAttribute('font-weight', '600');
     tx.setAttribute('fill', '#5a6478');
     tx.textContent = DIMS[k].short;
     svg.appendChild(tx);
-    var sc = pt(k, R + 26);
     var tv = document.createElementNS(NS, 'text');
-    tv.setAttribute('x', sc[0]); tv.setAttribute('y', sc[1]);
+    tv.setAttribute('x', lab[0]); tv.setAttribute('y', lab[1]);
     tv.setAttribute('text-anchor', anchor);
-    tv.setAttribute('dy', '18');
+    tv.setAttribute('dy', base + 13);
     tv.setAttribute('font-size', '12');
     tv.setAttribute('font-weight', '700');
     tv.setAttribute('fill', DIMS[k].color);
@@ -1370,6 +1382,35 @@ function renderRadar(scores){
     }
   }
   requestAnimationFrame(frame);
+}
+
+/* 加权贡献：各维度对总分的实际拉动（score × weight × 100），UI 层派生数据，核心零改动 */
+function renderContrib(res){
+  var host = $('contrib');
+  if (!host) return;
+  var rows = [];
+  var sum = 0;
+  for (var i = 0; i < DIMS.length; i++){
+    var c = res.dims[i].score * DIMS[i].weight;
+    sum += c;
+    rows.push({ name: DIMS[i].short, color: DIMS[i].color, contrib: c });
+  }
+  rows.sort(function(a, b){ return b.contrib - a.contrib; });
+  var max = 1;
+  for (i = 0; i < rows.length; i++){ if (rows[i].contrib > max) max = rows[i].contrib; }
+  var html = '<div class="contrib-title">加权贡献 · 各维度对总分的拉动</div>';
+  for (i = 0; i < rows.length; i++){
+    var r = rows[i];
+    var w = r.contrib > 0 ? Math.max(3, Math.round(r.contrib / max * 100)) : 0;
+    html += '<div class="contrib-row">'
+      + '<span class="cname">' + r.name + '</span>'
+      + '<span class="ctrack"><span class="cbar" style="width:' + w + '%;background:' + r.color + '"></span></span>'
+      + '<span class="cval">' + (r.contrib > 0 ? '+' + r.contrib.toFixed(1) : '0') + '</span>'
+      + '</div>';
+  }
+  var ded = res.credits ? res.credits.credits : 0;
+  html += '<div class="contrib-sum">八维加权合计 +' + sum.toFixed(1) + ' 分 · 反向抵扣 −' + ded + ' 分 · 最终指数 ' + res.score + ' 分</div>';
+  host.innerHTML = html;
 }
 
 /* 维度卡片 */
@@ -1464,6 +1505,7 @@ function renderResult(res){
   $('stat-sents').textContent = res.stats.sentences + ' 句';
   $('stat-paras').textContent = res.stats.paragraphs + ' 段';
   renderRadar(res.dims.map(function(r){ return r.score; }));
+  renderContrib(res);
   renderDims(res);
   renderHits(res);
   renderAdvices(res);
@@ -1727,7 +1769,7 @@ updateInputState();
 
     /* 顶部：品牌行（左）+ 署名（右），无生成时间 */
     ctx.fillStyle = T.ink; ctx.font = T.brandFont;
-    ctx.fillText('AI 味检测器', 48, 88);
+    ctx.fillText('AI味检测器', 48, 88);
     ctx.fillStyle = T.sub; ctx.font = T.monoFont;
     ctx.fillText('ai-flavor-detector · v2.1', 48, 116);
     ctx.textAlign = 'right';
@@ -1792,7 +1834,7 @@ updateInputState();
     ctx.strokeStyle = T.line; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(48,1312); ctx.lineTo(W-48,1312); ctx.stroke();
     ctx.fillStyle = T.ink; ctx.font = T.copyrightFont;
-    ctx.fillText('© 2026 AI技术漫学 · AI 味检测器', W/2, 1352);
+    ctx.fillText('© 2026 AI技术漫学 · AI味检测器', W/2, 1352);
     ctx.fillStyle = T.sub; ctx.font = T.smallFont;
     ctx.fillText('纯本地运行 · 不上传文本 · AI 味指数仅供参考，不代表 AI 生成概率', W/2, 1384);
   }
@@ -1845,7 +1887,7 @@ updateInputState();
   var f = document.querySelector('body > footer');
   if (!f){ f = document.createElement('footer'); document.body.appendChild(f); }
   f.className = 'site-footer';
-  f.innerHTML = '© 2026 <b>AI技术漫学</b> · AI 味检测器 v2.1 · 纯本地运行，文本不上传';
+  f.innerHTML = '© 2026 <b>AI技术漫学</b> · AI味检测器 v2.1 · 纯本地运行，文本不上传';
 
   /* 方向署名（竖排侧签） */
   if (T.sideMark) {
