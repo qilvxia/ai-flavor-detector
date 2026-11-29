@@ -9,19 +9,19 @@
 /* ================= 基础与变量 ================= */
 [hidden]{display:none !important}
 :root{
-  --primary:#6366f1;
-  --primary-2:#8b5cf6;
-  --primary-deep:#4f46e5;
-  --bg:#f4f5fb;
-  --card:#ffffff;
-  --ink:#1e2433;
-  --ink-2:#5a6478;
-  --ink-3:#8b93a7;
-  --line:#e7e9f4;
+  --primary:#b02e24;
+  --primary-2:#8f251d;
+  --primary-deep:#8f251d;
+  --bg:#f5f2e9;
+  --card:#fbf9f2;
+  --ink:#26241f;
+  --ink-2:#5c584c;
+  --ink-3:#8b867a;
+  --line:#ddd6c4;
   --g1:#22c55e; --g2:#84cc16; --g3:#f59e0b; --g4:#f97316; --g5:#ef4444;
-  --radius:16px;
-  --shadow:0 8px 30px rgba(79,70,229,.08);
-  --grad:linear-gradient(135deg,#6366f1,#8b5cf6);
+  --radius:2px;
+  --shadow:none;
+  --grad:linear-gradient(135deg,#b02e24,#8f251d);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -240,6 +240,70 @@ footer{padding:34px 0 44px;text-align:center;font-size:12.5px;color:var(--ink-3)
   .samples{justify-content:center}
   .principle-grid{grid-template-columns:1fr}
 }
+</style>
+<style id="theme-skin">/* 视觉主题覆盖层：宋刻本（B）定稿 2026-11-29 */
+
+/* ── 方向 B · 宋刻本纸墨（覆盖层，定稿）── */
+:root{
+  --primary:#b02e24; --primary-2:#8f251d; --primary-deep:#8f251d;
+  --bg:#f5f2e9; --card:#fbf9f2; --ink:#26241f; --ink-2:#5c584c; --ink-3:#8b867a;
+  --line:#ddd6c4; --radius:2px; --shadow:none;
+  --grad:linear-gradient(135deg,#b02e24,#8f251d);
+}
+body{
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;
+  line-height:1.9;
+}
+.brand .logo{background:#b02e24;border-radius:2px;box-shadow:none;font-family:"Songti SC",SimSun,serif}
+.brand{font-weight:700}
+.btn-primary{background:#b02e24;border-radius:2px;box-shadow:none;letter-spacing:.2em}
+.btn-primary:hover{background:#8f251d}
+.btn-ghost{border-radius:2px;letter-spacing:.1em}
+.chip{border-radius:2px;border:1px solid var(--line);background:transparent}
+.chip:hover{border-color:#b02e24;color:#b02e24}
+textarea#input-text{background:#fbf9f2;color:var(--ink);border-color:var(--line)}
+textarea#input-text:focus{border-color:#b02e24}
+.card{border:1px solid var(--line);border-radius:2px;box-shadow:none;background:var(--card)}
+.card::before{content:"";display:block;height:0;border-top:3px double var(--line);margin:-1px -1px 18px}
+.hero h1{
+  color:var(--ink);background:none;-webkit-background-clip:initial;-webkit-text-fill-color:currentColor;
+  font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-weight:900;letter-spacing:.14em;
+}
+.topbar{background:rgba(245,242,233,.92);border-bottom:1px solid var(--line)}
+.brand .ver{background:transparent;color:#b02e24;border:1px solid #b02e24;border-radius:2px}
+.nav-link:hover{color:#b02e24;background:rgba(176,46,36,.06)}
+footer.site-footer{
+  border-top:3px double var(--line);padding:26px 0 34px;text-align:center;
+  font-size:13px;color:var(--ink-2);letter-spacing:.08em;
+}
+/* 结果卡：分享图预览独占一行，不再挤压评分文字列 */
+.score-card{flex-wrap:wrap}
+.score-right{flex:1;min-width:220px}
+/* 残留冷蓝底 → 暖纸色 */
+.stat-chips span{background:#efece0}
+.hit-tip{background:#f1ede0}
+.badge-note{background:#efece0}
+/* design_lint 红灯修复：空态可读性 + 免责框字号 */
+.btn-primary:disabled{opacity:1;background:#d9cdb9;color:#574f43;box-shadow:none}
+.samples-label{color:var(--ink-2)}
+.char-count{color:var(--ink-2)}
+.disclaimer-box{font-size:14px}
+/* 雷达图：紫系硬编码 → 纸墨朱砂（CSS 覆盖 SVG 展示属性，核心代码零改动） */
+#radar-svg polygon[fill="#f3f4fd"]{fill:#eee9dc}
+#radar-svg polygon[stroke="#e2e4f3"]{stroke:#ddd6c2}
+#radar-svg line[stroke="#e2e4f3"]{stroke:#ddd6c2}
+#radar-svg text[fill="#5a6478"]{fill:#5c584c}
+#radar-svg polygon[fill="rgba(99,102,241,.25)"]{fill:rgba(176,46,36,.20)}
+#radar-svg polygon[stroke="#6366f1"]{stroke:#b02e24}
+footer.site-footer b{color:#b02e24;font-weight:700}
+#share-preview{border:1px solid var(--line);border-radius:2px}
+/* 署名竖排侧签（桌面端显示） */
+.side-mark{
+  position:fixed;right:14px;top:120px;writing-mode:vertical-rl;
+  font-size:12px;letter-spacing:.5em;color:var(--ink-2);z-index:40;
+  border-left:1px solid var(--line);padding-left:8px;
+}
+@media (max-width:900px){.side-mark{display:none}}
 </style>
 </head>
 <body>
@@ -1638,6 +1702,159 @@ window.AFD = {
 };
 
 updateInputState();
+</script>
+<script id="theme-patch">/* 分享图 v2 + 版权页脚（B 定稿；引擎核心未改动） */
+
+(function(){
+  /* 分享图 v2：几何全部落进双线框内，无生成时间；预览与导出同一绘制 */
+  var THEMES = {"bg": "#f5f2e9", "ink": "#26241f", "sub": "#6e6a5e", "line": "#d8d2c2", "ringTrack": "#e6e1d3", "barBg": "#efece0", "barTrack": "#e2ddcc", "accentStatic": "#b02e24", "accent": "function(res){ return '#b02e24'; }", "barColor": "function(i, res){ return '#b02e24'; }", "brandFont": "900 36px 'Noto Serif SC','Songti SC',SimSun,serif", "brandFontSmall": "700 18px 'Noto Serif SC','Songti SC',SimSun,serif", "monoFont": "400 14px ui-monospace,Menlo,Consolas,monospace", "scoreFont": "900 88px 'Noto Serif SC','Songti SC',Georgia,serif", "scoreSmallFont": "700 22px ui-monospace,Menlo,Consolas,monospace", "gradeFont": "900 40px 'Noto Serif SC','Songti SC',SimSun,serif", "bodyFont": "400 21px 'Noto Serif SC','Songti SC',SimSun,serif", "dimFont": "600 19px 'Noto Serif SC','Songti SC',SimSun,serif", "smallFont": "400 14px 'Noto Serif SC','Songti SC',SimSun,serif", "copyrightFont": "700 18px 'Noto Serif SC','Songti SC',SimSun,serif", "glow": null, "deco": "function(ctx,W,H,res){\n    /* \u5b8b\u523b\u672c\uff1a\u5916\u53cc\u7ebf\u6846\uff08\u5b9a\u7a3f\uff1a\u65e0\u5370\u7ae0\uff09 */\n    ctx.strokeStyle = '#26241f'; ctx.lineWidth = 2;\n    ctx.strokeRect(18, 18, W-36, H-36);\n    ctx.lineWidth = 0.6; ctx.strokeRect(26, 26, W-52, H-52);\n  }", "radius": 2, "sideMark": "AI\u6280\u8853\u6f2b\u5b78 \u00b7 \u76e3\u6e2c\u6587\u98a8"};
+  var T = {"bg": "#f5f2e9", "ink": "#26241f", "sub": "#6e6a5e", "line": "#d8d2c2", "ringTrack": "#e6e1d3", "barBg": "#efece0", "barTrack": "#e2ddcc", "accentStatic": "#b02e24", "accent": "function(res){ return '#b02e24'; }", "barColor": "function(i, res){ return '#b02e24'; }", "brandFont": "900 36px 'Noto Serif SC','Songti SC',SimSun,serif", "brandFontSmall": "700 18px 'Noto Serif SC','Songti SC',SimSun,serif", "monoFont": "400 14px ui-monospace,Menlo,Consolas,monospace", "scoreFont": "900 88px 'Noto Serif SC','Songti SC',Georgia,serif", "scoreSmallFont": "700 22px ui-monospace,Menlo,Consolas,monospace", "gradeFont": "900 40px 'Noto Serif SC','Songti SC',SimSun,serif", "bodyFont": "400 21px 'Noto Serif SC','Songti SC',SimSun,serif", "dimFont": "600 19px 'Noto Serif SC','Songti SC',SimSun,serif", "smallFont": "400 14px 'Noto Serif SC','Songti SC',SimSun,serif", "copyrightFont": "700 18px 'Noto Serif SC','Songti SC',SimSun,serif", "glow": null, "deco": "function(ctx,W,H,res){\n    /* \u5b8b\u523b\u672c\uff1a\u5916\u53cc\u7ebf\u6846\uff08\u5b9a\u7a3f\uff1a\u65e0\u5370\u7ae0\uff09 */\n    ctx.strokeStyle = '#26241f'; ctx.lineWidth = 2;\n    ctx.strokeRect(18, 18, W-36, H-36);\n    ctx.lineWidth = 0.6; ctx.strokeRect(26, 26, W-52, H-52);\n  }", "radius": 2, "sideMark": "AI\u6280\u8853\u6f2b\u5b78 \u00b7 \u76e3\u6e2c\u6587\u98a8"};
+  ['accent','barColor','deco'].forEach(function(k){
+    if (typeof T[k] === 'string') T[k] = (0, eval)('(' + T[k] + ')');
+  });
+
+  /* 维度色 → 纸墨八色（运行时改写 DIMS 对象，核心文本零改动；无紫系）
+     D1 灰蓝 / D2 驼金 / D3 橄榄 / D4 青碧 / D5 胭脂 / D6 松绿 / D7 藏青 / D8 赭棕 */
+  var PAPER_DIMS = ['#6b7fa3','#9a7439','#708640','#2f5d55','#9d2933','#4c6b50','#34557a','#8a4a2b'];
+  if (window.DIMS && DIMS.length === PAPER_DIMS.length){
+    DIMS.forEach(function(d, i){ d.color = PAPER_DIMS[i]; });
+  }
+
+  function drawShare(res, ctx, W, H){
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.bg; ctx.fillRect(0,0,W,H);
+    if (T.deco) T.deco(ctx, W, H, res);
+
+    /* 顶部：品牌行（左）+ 署名（右），无生成时间 */
+    ctx.fillStyle = T.ink; ctx.font = T.brandFont;
+    ctx.fillText('AI 味检测器', 48, 88);
+    ctx.fillStyle = T.sub; ctx.font = T.monoFont;
+    ctx.fillText('ai-flavor-detector · v2.1', 48, 116);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = T.accentStatic; ctx.font = T.brandFontSmall;
+    ctx.fillText('AI技术漫学', W-48, 88);
+
+    /* 分隔线 */
+    ctx.strokeStyle = T.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(48,144); ctx.lineTo(W-48,144); ctx.stroke();
+
+    /* 分数环（环内文案短行，确保落在内径弦宽内） */
+    var cx = W/2, cy = 330, r = 120;
+    ctx.lineWidth = 22; ctx.lineCap = 'round';
+    ctx.strokeStyle = T.ringTrack;
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = T.accent(res);
+    if (T.glow){ ctx.shadowColor = T.glow; ctx.shadowBlur = 24; }
+    ctx.beginPath(); ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2 + res.score/100*Math.PI*2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = T.ink; ctx.textAlign = 'center';
+    ctx.font = T.scoreFont;
+    ctx.fillText(String(res.score), cx, cy+28);
+    ctx.fillStyle = T.sub; ctx.font = T.smallFont;
+    ctx.fillText('AI 味指数', cx, cy+62);
+
+    /* 等级 + 结论（测量换行，两行封顶） */
+    ctx.fillStyle = T.accent(res); ctx.font = T.gradeFont;
+    ctx.fillText(res.grade.name, W/2, 516);
+    var concl = (window.buildConclusion ? buildConclusion(res) : res.grade.desc);
+    ctx.fillStyle = T.ink; ctx.font = T.bodyFont;
+    var words = concl.split(''), line = '', lines = [];
+    for (var i=0;i<words.length;i++){
+      if (ctx.measureText(line + words[i]).width > 610){ lines.push(line); line = words[i]; }
+      else line += words[i];
+    }
+    lines.push(line); lines = lines.slice(0,2);
+    lines.forEach(function(ln, idx){ ctx.fillText(ln, W/2, 568 + idx*34); });
+
+    /* 八维度条：名称 | 条 | 分数 三栏单行（版心 48..W-48；名称列至 270，条 292..596，分数右缘 680） */
+    var top = 664, bh = 58, gap = 12;
+    var barX = 292, barW = 304, scoreX = 680;
+    for (var i=0;i<8;i++){
+      var dm = DIMS[i], y = top + i*(bh+gap);
+      ctx.fillStyle = T.barBg; ctx.strokeStyle = T.line; ctx.lineWidth = 1;
+      roundRect(ctx, 48, y, W-96, bh, T.radius); ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'left'; ctx.fillStyle = T.ink;
+      ctx.font = T.dimFont;
+      ctx.fillText(dm.name, 70, y+36);
+      ctx.fillStyle = T.barTrack;
+      roundRect(ctx, barX, y+bh/2-4, barW, 8, 4); ctx.fill();
+      ctx.fillStyle = T.barColor(i, res);
+      roundRect(ctx, barX, y+bh/2-4, Math.max(6, barW*res.dims[i].score/100), 8, 4); ctx.fill();
+      ctx.textAlign = 'right'; ctx.fillStyle = T.ink;
+      ctx.font = T.scoreSmallFont;
+      ctx.fillText(String(res.dims[i].score), scoreX, y+36);
+      ctx.textAlign = 'center';
+    }
+
+    /* 统计 + 版权块（基线全部 <= 1388，双线框内框底 1444，不再越界） */
+    ctx.fillStyle = T.sub; ctx.font = T.bodyFont;
+    ctx.fillText('约 ' + res.stats.chars + ' 字 · ' + res.stats.sentences + ' 句 · ' + res.stats.paragraphs + ' 段', W/2, 1280);
+    ctx.strokeStyle = T.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(48,1312); ctx.lineTo(W-48,1312); ctx.stroke();
+    ctx.fillStyle = T.ink; ctx.font = T.copyrightFont;
+    ctx.fillText('© 2026 AI技术漫学 · AI 味检测器', W/2, 1352);
+    ctx.fillStyle = T.sub; ctx.font = T.smallFont;
+    ctx.fillText('纯本地运行 · 不上传文本 · AI 味指数仅供参考，不代表 AI 生成概率', W/2, 1384);
+  }
+
+  /* 分享图预览：检测完成后把分享图画进结果卡（独占一行，flex-basis:100%，不挤压评分列） */
+  var origRender = window.renderResult;
+  window.renderResult = function(res){
+    if (origRender) origRender(res);
+    var host = document.querySelector('.score-card');
+    if (!host) return;
+    var blk = document.getElementById('share-block');
+    if (!blk){
+      blk = document.createElement('div');
+      blk.id = 'share-block';
+      blk.style.cssText = 'flex:1 1 100%;text-align:center;';
+      host.appendChild(blk);
+    }
+    var pv = document.getElementById('share-preview');
+    if (!pv){
+      pv = document.createElement('canvas');
+      pv.id = 'share-preview';
+      pv.style.cssText = 'width:100%;max-width:330px;display:block;margin:20px auto 0;';
+      blk.appendChild(pv);
+      var cap = document.createElement('div');
+      cap.style.cssText = 'text-align:center;font-size:12px;opacity:.6;margin-top:6px';
+      cap.textContent = '分享图预览 · 点「导出分享图片」下载原图';
+      blk.appendChild(cap);
+    }
+    var W = 750, H = 1470;
+    pv.width = W; pv.height = H;
+    var ctx = pv.getContext('2d');
+    drawShare(res, ctx, W, H);
+  };
+
+  /* 导出：下载原图（同一绘制） */
+  window.exportImage = function(res){
+    var W = 750, H = 1470, S = 2;
+    var cv = document.createElement('canvas');
+    cv.width = W*S; cv.height = H*S;
+    var ctx = cv.getContext('2d');
+    ctx.scale(S, S);
+    drawShare(res, ctx, W, H);
+    var a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = 'AI味检测报告-' + res.score + '分.png';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  };
+
+  /* 页脚版权（改写原 <footer>，无生成时间） */
+  var f = document.querySelector('body > footer');
+  if (!f){ f = document.createElement('footer'); document.body.appendChild(f); }
+  f.className = 'site-footer';
+  f.innerHTML = '© 2026 <b>AI技术漫学</b> · AI 味检测器 v2.1 · 纯本地运行，文本不上传';
+
+  /* 方向署名（竖排侧签） */
+  if (T.sideMark) {
+    var sm = document.createElement('div');
+    sm.className = 'side-mark';
+    sm.textContent = T.sideMark;
+    document.body.appendChild(sm);
+  }
+})();
 </script>
 </body>
 </html>
