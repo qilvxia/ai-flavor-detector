@@ -324,7 +324,7 @@ footer.site-footer b{color:#b02e24;font-weight:700}
     <a class="brand" href="#top">
       <span class="logo" aria-hidden="true">味</span>
       <span>AI味检测器</span>
-      <span class="ver">v2.1</span>
+      <span class="ver">v2.3</span>
     </a>
     <a class="nav-link" href="#about">关于工具</a>
   </div>
@@ -338,8 +338,8 @@ footer.site-footer b{color:#b02e24;font-weight:700}
     <p class="subtitle">输入一段文字，看看你的文章是否存在机械化表达、模板化句式和套路化结构。</p>
     <div class="badges">
       <span>🖥️ 本地运行</span>
-      <span>🚫 不调用大模型</span>
-      <span>🔒 不上传文本</span>
+      <span>🙅 不调用大模型</span>
+      <span>🛡️ 不上传文本</span>
     </div>
   </section>
 
@@ -351,7 +351,7 @@ footer.site-footer b{color:#b02e24;font-weight:700}
     <div class="input-hint" id="input-hint" hidden></div>
     <div class="upload-row">
       <input type="file" id="file-input" accept=".txt,.md,.markdown,.text,.docx" hidden>
-      <button type="button" class="btn btn-ghost" id="btn-upload">📎 上传文件</button>
+      <button type="button" class="btn btn-ghost" id="btn-upload">📤 上传文件</button>
       <span class="upload-note" id="upload-note"></span>
     </div>
     <div class="input-footer">
@@ -431,8 +431,8 @@ footer.site-footer b{color:#b02e24;font-weight:700}
     <p><b>AI味检测器</b>是一款纯前端、纯规则的中英文文本风格分析工具。它把「AI 味」拆解为八个可量化维度——模板化连接词、套路化开头结尾、句式重复、句长规律性、抽象空泛表达、结构化模板、表达多样性、虚化限定——加权合成 0–100 的「AI 味指数」，并结合语域识别与反向降权信号（具体数据、口语词、第一人称等）防止规范化文体误伤，给出可疑表达定位与修改建议。</p>
     <div class="principle-grid">
       <div class="principle"><div class="ico">🖥️</div><div class="t">本地运行</div><div class="d">双击 HTML 文件即可使用，断网也能检测</div></div>
-      <div class="principle"><div class="ico">🚫</div><div class="t">不调用大模型</div><div class="d">全部逻辑为预设词典与统计规则，透明可解释</div></div>
-      <div class="principle"><div class="ico">🔒</div><div class="t">不上传文本</div><div class="d">分析在浏览器内完成，不保存、不发送任何内容</div></div>
+      <div class="principle"><div class="ico">🙅</div><div class="t">不调用大模型</div><div class="d">全部逻辑为预设词典与统计规则，透明可解释</div></div>
+      <div class="principle"><div class="ico">🛡️</div><div class="t">不上传文本</div><div class="d">分析在浏览器内完成，不保存、不发送任何内容</div></div>
     </div>
     <div class="disclaimer-box">
       <b>免责声明：</b>本工具检测的是文本的 AI 化表达特征，而不是判断文本是否由 AI 创作。AI 味指数不代表文本由 AI 生成的概率，也不能作为学术诚信、版权或其他正式鉴定依据。本工具通过预设文本规则分析语言风格，仅供参考。
@@ -442,7 +442,7 @@ footer.site-footer b{color:#b02e24;font-weight:700}
 </main>
 
 <footer>
-  AI味检测器 v2.1 · 纯前端单文件应用 · 检测结果仅供参考
+  AI味检测器 v2.3 · 纯前端单文件应用 · 检测结果仅供参考
 </footer>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1752,7 +1752,7 @@ function applyImportedText(text, name){
   lastResult = null;
   updateInputState();
   uploadNote.textContent = '已导入：' + name + '（' + displayLen(text) + ' 字' + over + '）';
-  showToast('📎 已导入「' + name + '」，点击「开始检测」查看结果');
+  showToast('📤 已导入「' + name + '」，点击「开始检测」查看结果');
 }
 
 /* UTF-8 严格解码，失败回退 GB18030（兼容中文 Windows 记事本导出） */
@@ -1892,7 +1892,7 @@ updateInputState();
     ctx.fillStyle = T.ink; ctx.font = T.brandFont;
     ctx.fillText('AI味检测器', 48, 88);
     ctx.fillStyle = T.sub; ctx.font = T.monoFont;
-    ctx.fillText('ai-flavor-detector · v2.1', 48, 116);
+    ctx.fillText('ai-flavor-detector · v2.3', 48, 116);
     ctx.textAlign = 'right';
     ctx.fillStyle = T.accentStatic; ctx.font = T.brandFontSmall;
     ctx.fillText('AI技术漫学', W-48, 88);
@@ -2004,7 +2004,7 @@ updateInputState();
   var f = document.querySelector('body > footer');
   if (!f){ f = document.createElement('footer'); document.body.appendChild(f); }
   f.className = 'site-footer';
-  f.innerHTML = '© 2026 <b>AI技术漫学</b> · AI味检测器 v2.1 · 纯本地运行，文本不上传';
+  f.innerHTML = '© 2026 <b>AI技术漫学</b> · AI味检测器 v2.3 · 纯本地运行，文本不上传';
 
   /* 方向署名（竖排侧签） */
   if (T.sideMark) {

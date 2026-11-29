@@ -178,7 +178,7 @@ JS = """
     ctx.fillStyle = T.ink; ctx.font = T.brandFont;
     ctx.fillText('AI味检测器', 48, 88);
     ctx.fillStyle = T.sub; ctx.font = T.monoFont;
-    ctx.fillText('ai-flavor-detector · v2.1', 48, 116);
+    ctx.fillText('ai-flavor-detector · v2.3', 48, 116);
     ctx.textAlign = 'right';
     ctx.fillStyle = T.accentStatic; ctx.font = T.brandFontSmall;
     ctx.fillText('AI技术漫学', W-48, 88);
@@ -290,7 +290,7 @@ JS = """
   var f = document.querySelector('body > footer');
   if (!f){ f = document.createElement('footer'); document.body.appendChild(f); }
   f.className = 'site-footer';
-  f.innerHTML = '© 2026 <b>AI技术漫学</b> · AI味检测器 v2.1 · 纯本地运行，文本不上传';
+  f.innerHTML = '© 2026 <b>AI技术漫学</b> · AI味检测器 v2.3 · 纯本地运行，文本不上传';
 
   /* 方向署名（竖排侧签） */
   if (T.sideMark) {
