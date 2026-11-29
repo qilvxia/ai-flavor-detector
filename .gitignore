@@ -4,6 +4,9 @@
 .idea/
 *.code-workspace
 
+# 开发文档
+mydocs/
+
 # 系统文件
 .DS_Store
 Thumbs.db
@@ -13,3 +16,13 @@ desktop.ini
 *.log
 *.tmp
 ~$*
+.zcode-site/
+.playwright-mcp/
+.zcode/
+.zcode-site.json
+
+# 隐私校准样本（仅本地，不入库）
+batch/calibration/human-links/diary-2026q4.md
+batch/calibration/human-links/douban-comeback-fire.md
+batch/calibration/human-links/douban-2014-plan.md
+batch/calibration/human-links/douban-2015-2018-study.md

@@ -1,0 +1,556 @@
+{
+  "description": "v2.1 扩充校准集：原 58 篇 + 真实人写链接 19 篇 + 真实 AI 4 篇（含 2 对成对样本）+ mixed 1 篇",
+  "builtAt": "2026-11-15T11:02:26.285Z",
+  "ai": [
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\article-01-ai-tool-review-long.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\article-02-efficiency-method-long.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\article-03-industry-obs-medium.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\article-04-career-advice-short.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\article-05-product-review-medium.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\article-06-lifestyle-short.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\dialogue-01-qa-medium.md",
+      "label": "ai",
+      "register": "对话",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\dialogue-02-assistant-short.md",
+      "label": "ai",
+      "register": "对话",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\dialogue-03-knowledge-medium.md",
+      "label": "ai",
+      "register": "对话",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\dialogue-04-tutorial-short.md",
+      "label": "ai",
+      "register": "对话",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\en-01-readme.md",
+      "label": "ai",
+      "register": "英文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\en-02-agents-style.md",
+      "label": "ai",
+      "register": "英文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\en-03-guide-medium.md",
+      "label": "ai",
+      "register": "英文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\narrative-01-city-life-long.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\narrative-02-travel-medium.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\narrative-03-growth-medium.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\narrative-04-family-short.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\narrative-05-food-short.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\polish-01-human-draft.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\polish-02-translationese.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\report-01-weekly-short.md",
+      "label": "ai",
+      "register": "公文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\report-02-quarterly-long.md",
+      "label": "ai",
+      "register": "公文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\report-03-project-proposal-medium.md",
+      "label": "ai",
+      "register": "公文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\report-04-retrospective-medium.md",
+      "label": "ai",
+      "register": "公文",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\tech-01-prd-short.md",
+      "label": "ai",
+      "register": "工程",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\tech-02-prd-long.md",
+      "label": "ai",
+      "register": "工程",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\tech-03-readme-long.md",
+      "label": "ai",
+      "register": "工程",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\tech-04-deploy-long.md",
+      "label": "ai",
+      "register": "工程",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\tech-05-api-doc.md",
+      "label": "ai",
+      "register": "工程",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai\\tech-06-design-short.md",
+      "label": "ai",
+      "register": "工程",
+      "note": "AI直出样本"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai-links\\baxian-review-polished.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "真实AI样本（用户提供） baxian-review-polished.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai-links\\jensen-resign-article.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "真实AI样本（用户提供） jensen-resign-article.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai-links\\nanshan-ai-polished.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "真实AI样本（用户提供） nanshan-ai-polished.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\ai-links\\tool-market-research.md",
+      "label": "ai",
+      "register": "散文",
+      "note": "真实AI样本（用户提供） tool-market-research.md"
+    }
+  ],
+  "human": [
+    {
+      "file": "D:\\项目资料\\白银铅锌厂焙烧2期\\参考资料\\FF总线调试总结.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 1773字"
+    },
+    {
+      "file": "D:\\项目资料\\白银铅锌厂焙烧2期\\参考资料\\FF总线在冶金行业的应用.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 2089字"
+    },
+    {
+      "file": "D:\\项目资料\\煅烧自动加料小车\\华鹭煅烧炉加料小车改造方案v1.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 2342字"
+    },
+    {
+      "file": "D:\\项目资料\\煅烧自动加料小车\\华鹭煅烧炉加料小车改造方案v2.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 2352字"
+    },
+    {
+      "file": "D:\\项目资料\\煅烧自动加料小车\\华鹭煅烧炉加料小车改造方案v3.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 2656字"
+    },
+    {
+      "file": "D:\\项目资料\\煅烧自动加料小车\\技术方案-创新二期石油焦及煅烧自动加料控制系统20221126.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 5834字"
+    },
+    {
+      "file": "D:\\项目资料\\农垦药物碱厂\\农垦原料药改造方案.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 1338字"
+    },
+    {
+      "file": "D:\\项目资料\\营口电厂氨区PLC\\营口氨区连锁保护说明10.30.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 4541字"
+    },
+    {
+      "file": "D:\\项目资料\\营口电厂氨区PLC\\营口氨区PLC组态逻辑说明及画面设计\\营口氨区连锁保护说明04.17.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 4362字"
+    },
+    {
+      "file": "D:\\项目资料\\营口忠旺铝业1.1期\\项目资料\\成型车间操作规程.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 6638字"
+    },
+    {
+      "file": "D:\\项目资料\\营口忠旺铝业1.1期\\项目资料\\空压站及全厂加压泵房自控技术条件20140104.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 5174字"
+    },
+    {
+      "file": "D:\\项目资料\\营口忠旺铝业1.1期\\项目资料\\生阳极调试方案.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 2928字"
+    },
+    {
+      "file": "D:\\项目资料\\营口忠旺铝业1.1期\\组装除尘器\\收尘器加差压变送器明细.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 805字"
+    },
+    {
+      "file": "D:\\项目资料\\营口忠旺铝业1.2期\\生阳极备份\\项目资料\\1.2期-成型自控招标说明_1.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 1297字"
+    },
+    {
+      "file": "D:\\项目资料\\营口忠旺铝业1.2期\\生阳极备份\\项目资料\\1.2期-成型自控招标说明.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 1297字"
+    },
+    {
+      "file": "D:\\项目资料\\营口忠旺铝业1.2期\\组装备份\\项目资料\\阳极组装车间1.2期自控变更说明.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 1151字"
+    },
+    {
+      "file": "D:\\项目资料\\营口忠旺铝业2期\\技术协议汇总审阅\\4.0.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 1511字"
+    },
+    {
+      "file": "D:\\项目资料\\营口忠旺铝业2期\\技术协议汇总审阅\\技术协议问题汇总.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 1600字"
+    },
+    {
+      "file": "D:\\项目资料\\营口忠旺铝业2期\\全厂供水加压泵房（含雨水收集池二）自控技术条jkjkjk件20140104.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 4787字"
+    },
+    {
+      "file": "D:\\项目资料\\营口忠旺铝业2期\\全厂供水加压泵房技术协议-20190107.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 11951字"
+    },
+    {
+      "file": "D:\\项目资料\\中核404\\甲方要求.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 4170字"
+    },
+    {
+      "file": "D:\\项目资料\\中秋1井\\交工资料\\05中秋1第三方通讯资料\\苍南仪表RS485通信测试软件1\\工具软件测试.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 7221字"
+    },
+    {
+      "file": "D:\\项目资料\\IRAN_SALCO\\调试相关\\南方铝现场雷达料位和压力表调试标定记录v2.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 1230字"
+    },
+    {
+      "file": "D:\\项目资料\\IRAN_SALCO\\工作联系\\2018年伊朗项目发货资料(SLAC)\\图片+文字 箱外张贴.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 4715字"
+    },
+    {
+      "file": "D:\\项目资料\\IRAN_SALCO\\工作联系\\控制系统第一次设计交流.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 1225字"
+    },
+    {
+      "file": "D:\\项目资料\\IRAN_SALCO\\技术文档\\多显示WINCC项目.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 1243字"
+    },
+    {
+      "file": "D:\\项目资料\\IRAN_SALCO\\技术文档\\wincc安装需求报错.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 815字"
+    },
+    {
+      "file": "D:\\项目资料\\IRAN_SALCO\\技术文档\\Windows server 2008 R2充当路由器实现网络的互联.docx",
+      "label": "human",
+      "register": "工程",
+      "note": "≤2022历史文档 3862字"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\blog-2014-yearcheck.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） blog-2014-yearcheck.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\cnblogs-886a-se-essay.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） cnblogs-886a-se-essay.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\diary-2026q4.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） diary-2026q4.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\douban-2014-plan.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） douban-2014-plan.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\douban-2015-2018-study.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） douban-2015-2018-study.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\douban-baxian-review.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） douban-baxian-review.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\douban-comeback-fire.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） douban-comeback-fire.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\hupu-luanshi-bo.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） hupu-luanshi-bo.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\hupu-yanghansen.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） hupu-yanghansen.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\ibmnb-hope-thinkpad10y.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） ibmnb-hope-thinkpad10y.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\nanshan-original-2011.txt",
+      "label": "human",
+      "register": "工程",
+      "note": "2011年人写工程方案 .doc 原稿（成对样本）"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\ruanyifeng-tech-future.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） ruanyifeng-tech-future.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\sina-2010-travel.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） sina-2010-travel.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\wx-chuner-shouyi.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） wx-chuner-shouyi.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\wx-lusu-yilin.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） wx-lusu-yilin.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\zhihu-2014-frontend.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） zhihu-2014-frontend.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\zhihu-digital-2025-full.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） zhihu-digital-2025-full.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\zhihu-meili-lizhi.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） zhihu-meili-lizhi.md"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\human-links\\zhihu-pinglaohu-2025gear.md",
+      "label": "human",
+      "register": "散文",
+      "note": "真实人写（用户提供/担保） zhihu-pinglaohu-2025gear.md"
+    }
+  ],
+  "mixed": [
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\.zcode\\plans\\plan-sess_5b88fe46-7807-422e-8d39-305201cd9d6e.md",
+      "label": "mixed",
+      "register": "对话",
+      "note": "ZCode/Agent 生成物"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\.zcode\\plans\\plan-sess_f6b47584-8fd7-4c64-bd2b-c019849ce974.md",
+      "label": "mixed",
+      "register": "对话",
+      "note": "ZCode/Agent 生成物"
+    },
+    {
+      "file": "D:\\项目资料\\云南索通\\skills\\KEP2OMC\\SKILL.md",
+      "label": "mixed",
+      "register": "对话",
+      "note": "ZCode/Agent 生成物"
+    },
+    {
+      "file": "D:\\项目资料\\云南索通\\skills\\PAR2TGD\\SKILL.md",
+      "label": "mixed",
+      "register": "对话",
+      "note": "ZCode/Agent 生成物"
+    },
+    {
+      "file": "D:\\项目资料\\云南索通\\skills\\SE2KEP\\SKILL.md",
+      "label": "mixed",
+      "register": "对话",
+      "note": "ZCode/Agent 生成物"
+    },
+    {
+      "file": "D:\\项目资料\\云南索通\\tmp_tag\\TAG\\.zcode\\plans\\plan-sess_14b824f7-9c21-4b67-8b99-e47b718cad02.md",
+      "label": "mixed",
+      "register": "对话",
+      "note": "ZCode/Agent 生成物"
+    },
+    {
+      "file": "D:\\项目资料\\云南索通\\KEP2OMC_workflow.md",
+      "label": "mixed",
+      "register": "对话",
+      "note": "ZCode/Agent 生成物"
+    },
+    {
+      "file": "D:\\项目资料\\云南索通\\PAR2TGD_workflow.md",
+      "label": "mixed",
+      "register": "对话",
+      "note": "ZCode/Agent 生成物"
+    },
+    {
+      "file": "D:\\项目资料\\云南索通\\SE2KEP_workflow.md",
+      "label": "mixed",
+      "register": "对话",
+      "note": "ZCode/Agent 生成物"
+    },
+    {
+      "file": "E:\\ZCodeProjects\\AI Flavor Detector\\batch\\calibration\\mixed-links\\standwithjensen-letter.md",
+      "label": "mixed",
+      "register": "英文",
+      "note": "参考档（用户提供） standwithjensen-letter.md"
+    }
+  ]
+}
