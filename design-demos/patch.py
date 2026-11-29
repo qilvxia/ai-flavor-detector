@@ -265,10 +265,6 @@ JS = """
       pv.id = 'share-preview';
       pv.style.cssText = 'width:100%;max-width:330px;display:block;margin:20px auto 0;';
       blk.appendChild(pv);
-      var cap = document.createElement('div');
-      cap.style.cssText = 'text-align:center;font-size:12px;opacity:.6;margin-top:6px';
-      cap.textContent = '分享图预览 · 点「导出分享图片」下载原图';
-      blk.appendChild(cap);
     }
     var W = 750, H = 1470;
     pv.width = W; pv.height = H;
